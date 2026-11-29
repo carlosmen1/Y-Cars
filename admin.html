@@ -15,6 +15,8 @@
     .admin-card h2 { font-family: 'Orbitron', sans-serif; font-size: 1.08rem; color: var(--ycars-yellow); margin-bottom: 14px; }
     .admin-list { display: flex; flex-direction: column; gap: 10px; max-height: 620px; overflow-y: auto; }
     .admin-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--bg-surface); border: 1px solid var(--border-metal); padding: 12px; border-radius: 12px; }
+    .admin-item-thumb { width: 46px; height: 46px; border-radius: 8px; object-fit: contain; background: #0b0e13; border: 1px solid var(--border-metal); flex-shrink: 0; padding: 3px; }
+    .admin-item-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .admin-item-actions { display: flex; gap: 6px; flex-shrink: 0; }
     .btn-sm { padding: 7px 11px; border-radius: 8px; border: 1px solid var(--border-metal); background: var(--bg-card); color: #fff; cursor: pointer; font-size: 0.78rem; font-weight: 700; }
     .btn-sm.danger { border-color: #ff223d; color: #ff6b7b; }
@@ -25,6 +27,25 @@
     .reel-edit-box { background: var(--bg-surface); padding: 14px; border-radius: 12px; border: 1px solid var(--border-metal); }
     .reel-edit-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border-metal); }
     .reel-slot-badge { background: rgba(255, 209, 0, 0.15); border: 1px solid var(--ycars-yellow); color: var(--ycars-yellow); font-size: 0.74rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+
+    /* Gestor de fotos en formulario */
+    .photo-uploader-box { background: #0b0e13; border: 1px dashed rgba(255, 209, 0, 0.4); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .photo-upload-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn-upload-photo { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, var(--ycars-yellow), #e0b200); color: #090b0e; border: none; padding: 10px 14px; border-radius: 10px; font-weight: 800; font-size: 0.84rem; cursor: pointer; }
+    .btn-upload-photo:hover { filter: brightness(1.06); }
+    .photo-route-row { display: flex; gap: 8px; width: 100%; }
+    .photo-route-row input { flex: 1; }
+    .photo-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+    .photo-preview-card { position: relative; background: var(--bg-card); border: 1px solid var(--border-metal); border-radius: 10px; padding: 6px; display: flex; flex-direction: column; gap: 5px; align-items: center; }
+    .photo-preview-card.is-cover { border-color: var(--ycars-yellow); }
+    .photo-preview-card img { width: 100%; height: 72px; object-fit: contain; border-radius: 6px; background: #141922; }
+    .photo-preview-badge { font-size: 0.65rem; font-weight: 800; color: var(--ycars-yellow); text-transform: uppercase; }
+    .photo-preview-status { font-size: 0.64rem; color: #ff6b7b; text-align: center; display: none; }
+    .photo-preview-controls { display: flex; gap: 4px; width: 100%; justify-content: center; }
+    .photo-mini-btn { background: var(--bg-surface); border: 1px solid var(--border-metal); color: #fff; border-radius: 6px; padding: 3px 7px; font-size: 0.72rem; cursor: pointer; }
+    .photo-mini-btn.del { color: #ff6b7b; border-color: rgba(255, 34, 61, 0.45); }
+    .helper-hint { font-size: 0.76rem; color: var(--text-muted); line-height: 1.35; display: block; margin-top: 4px; }
+    .quota-bar-wrap { font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; }
     @media (max-width: 920px) { .admin-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -86,11 +107,12 @@
       </div>
 
       <div class="notice-box" id="cloudStatusBox">
-        🟢 <strong>Guardado automático en la nube activo:</strong> Cada cambio que hagas aquí (productos, precios, BCV o Reels) se guarda en Firebase y tus clientes lo ven al instante desde su teléfono sin volver a subir archivos a GitHub.
+        🟢 <strong>Guardado automático en la nube activo:</strong> Cada cambio que hagas aquí (productos, fotos, precios, BCV, redes sociales o Reels) se guarda en Firebase y tus clientes lo ven al instante desde su teléfono.
+        <div class="quota-bar-wrap" id="cloudQuotaInfo">Uso de base de datos Firebase: calculando...</div>
       </div>
 
       <div class="admin-grid">
-        <!-- Columna izquierda: BCV + Formulario Producto -->
+        <!-- Columna izquierda: BCV + Redes + Formulario Producto -->
         <div>
           <div class="admin-card">
             <h2>1. Tasa BCV y Redes Sociales</h2>
@@ -107,10 +129,23 @@
                 </select>
               </div>
               <div class="form-group">
-                <label for="admFbUrl">Link oficial de Facebook</label>
-                <input type="text" id="admFbUrl" placeholder="https://www.facebook.com/ycarstudireccionhidraulica" />
+                <label for="admWaNumber">Número de WhatsApp (sin "+" ni espacios)</label>
+                <input type="text" id="admWaNumber" placeholder="584122017818" />
+                <small class="helper-hint">Ej: 584122017818 (actualiza todos los botones de WhatsApp y pedidos del carrito).</small>
               </div>
-              <button type="button" class="btn-primary" id="saveBcvBtn">Guardar Configuración en Firebase</button>
+              <div class="form-group">
+                <label for="admIgUrl">Link oficial de Instagram</label>
+                <input type="url" id="admIgUrl" placeholder="https://www.instagram.com/ycarstudireccionhidraulica/" />
+              </div>
+              <div class="form-group">
+                <label for="admMlUrl">Link oficial de MercadoLibre</label>
+                <input type="url" id="admMlUrl" placeholder="https://www.mercadolibre.com.ve/pagina/tudireccionhidraulicaycars" />
+              </div>
+              <div class="form-group">
+                <label for="admFbUrl">Link oficial de Facebook</label>
+                <input type="url" id="admFbUrl" placeholder="https://www.facebook.com/ycarstudireccionhidraulica" />
+              </div>
+              <button type="button" class="btn-primary" id="saveBcvBtn">Guardar Configuración y Redes en Firebase</button>
             </div>
           </div>
 
@@ -119,22 +154,22 @@
             <form id="productForm" class="quick-search-form">
               <input type="hidden" id="prodId" />
               <div class="form-group">
-                <label>Nombre del Producto *</label>
+                <label for="prodName">Nombre del Producto *</label>
                 <input type="text" id="prodName" required placeholder="Ej: Kit Bomba Dirección Toyota Corolla 93/02" />
               </div>
               <div class="form-row">
                 <div class="form-group">
-                  <label>Marca Repuesto *</label>
+                  <label for="prodBrandPart">Marca Repuesto *</label>
                   <input type="text" id="prodBrandPart" required placeholder="ALLPARK / TRANS-TEC" />
                 </div>
                 <div class="form-group">
-                  <label>Código OEM *</label>
-                  <input type="text" id="prodOem" required placeholder="8299" />
+                  <label for="prodOem">Código OEM (opcional)</label>
+                  <input type="text" id="prodOem" placeholder="Ej: 8299 (o dejar vacío)" />
                 </div>
               </div>
               <div class="form-row">
                 <div class="form-group">
-                  <label>Categoría *</label>
+                  <label for="prodCategory">Categoría *</label>
                   <select id="prodCategory">
                     <option>Kits de Cajetín</option>
                     <option>Kits de Bomba</option>
@@ -143,51 +178,51 @@
                   </select>
                 </div>
                 <div class="form-group">
-                  <label>Procedencia</label>
+                  <label for="prodOrigin">Procedencia</label>
                   <input type="text" id="prodOrigin" placeholder="Italia / USA" />
                 </div>
               </div>
               <div class="form-row">
                 <div class="form-group">
-                  <label>Marca Vehículo *</label>
+                  <label for="prodCarBrand">Marca Vehículo *</label>
                   <input type="text" id="prodCarBrand" required placeholder="Toyota" />
                 </div>
                 <div class="form-group">
-                  <label>Modelo *</label>
+                  <label for="prodCarModel">Modelo *</label>
                   <input type="text" id="prodCarModel" required placeholder="Corolla" />
                 </div>
               </div>
               <div class="form-row">
                 <div class="form-group">
-                  <label>Año Desde</label>
+                  <label for="prodYearFrom">Año Desde</label>
                   <input type="number" id="prodYearFrom" value="2000" />
                 </div>
                 <div class="form-group">
-                  <label>Año Hasta</label>
+                  <label for="prodYearTo">Año Hasta</label>
                   <input type="number" id="prodYearTo" value="2015" />
                 </div>
               </div>
               <div class="form-group">
-                <label>Motor / Especificación</label>
+                <label for="prodEngine">Motor / Especificación</label>
                 <input type="text" id="prodEngine" placeholder="Ej: 1.6L / Medio Kit 4 Estoperas" />
               </div>
               <div class="form-row">
                 <div class="form-group">
-                  <label>Precio Final USD *</label>
+                  <label for="prodPriceUsd">Precio Final USD *</label>
                   <input type="number" step="0.01" id="prodPriceUsd" required />
                 </div>
                 <div class="form-group">
-                  <label>% Descuento (0 = sin descuento)</label>
+                  <label for="prodDiscount">% Descuento (0 = sin descuento)</label>
                   <input type="number" id="prodDiscount" value="0" min="0" max="90" />
                 </div>
               </div>
               <div class="form-row">
                 <div class="form-group">
-                  <label>Etiqueta (Badge)</label>
+                  <label for="prodBadge">Etiqueta (Badge)</label>
                   <input type="text" id="prodBadge" placeholder="MÁS VENDIDO / NUEVO" />
                 </div>
                 <div class="form-group">
-                  <label>Ícono respaldo (si no hay foto)</label>
+                  <label for="prodSvg">Ícono respaldo (si no hay foto)</label>
                   <select id="prodSvg">
                     <option value="rackKit">Kit de Cajetín</option>
                     <option value="pumpKit">Kit de Bomba</option>
@@ -197,12 +232,31 @@
                   </select>
                 </div>
               </div>
+
+              <!-- Nuevo gestor visual de fotos -->
               <div class="form-group">
-                <label>Fotos .png o URLs (una por línea, ej: img/productos/foto-1.png)</label>
-                <textarea id="prodImages" rows="3" style="width:100%; background:#0b0e13; color:#fff; border:1px solid var(--border-metal); border-radius:10px; padding:10px;" placeholder="img/productos/foto-1.png&#10;img/productos/foto-2.png"></textarea>
+                <label>Fotos del Producto (se muestran al instante en la tienda)</label>
+                <div class="photo-uploader-box">
+                  <div class="photo-upload-actions">
+                    <input type="file" id="prodImageFile" accept="image/*" multiple style="display:none;" />
+                    <button type="button" class="btn-upload-photo" id="triggerPhotoUploadBtn">
+                      📷 Subir foto desde PC o Celular
+                    </button>
+                    <small class="helper-hint" style="margin:0;">Se comprime automáticamente y se guarda directo en Firebase.</small>
+                  </div>
+
+                  <div class="photo-route-row">
+                    <input type="text" id="prodImageUrlInput" placeholder="O escribe ruta/URL (ej: foto.png, img/productos/foto.png o https://...)" />
+                    <button type="button" class="btn-sm edit" id="addImageRouteBtn">+ Agregar</button>
+                  </div>
+                  <small class="helper-hint" style="margin-top:-4px;">Si escribes solo <code>foto.png</code>, la web completa automáticamente <code>img/productos/foto.png</code>.</small>
+
+                  <div class="photo-preview-grid" id="prodPhotosPreview"></div>
+                </div>
               </div>
+
               <div class="form-group">
-                <label>Descripción técnica</label>
+                <label for="prodDesc">Descripción técnica</label>
                 <textarea id="prodDesc" rows="3" style="width:100%; background:#0b0e13; color:#fff; border:1px solid var(--border-metal); border-radius:10px; padding:10px;"></textarea>
               </div>
               <div style="display:flex; gap:10px;">
@@ -258,6 +312,46 @@
     const CATALOG_REF = db.collection("ycars").doc("catalog");
 
     let adminData = JSON.parse(JSON.stringify(window.YCARS_DEFAULT_DATA));
+    let formImages = [];
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizeImagePath(src) {
+      if (!src || typeof src !== "string") return "";
+      const clean = src.trim().replace(/\\/g, "/");
+      if (!clean) return "";
+      if (
+        clean.startsWith("data:image/") ||
+        clean.startsWith("http://") ||
+        clean.startsWith("https://") ||
+        clean.startsWith("/") ||
+        clean.startsWith("img/")
+      ) {
+        return clean;
+      }
+      if (clean.startsWith("productos/")) {
+        return "img/" + clean;
+      }
+      if (!clean.includes("/")) {
+        return "img/productos/" + clean;
+      }
+      return clean;
+    }
+
+    function normalizeExternalUrl(url, fallback = "") {
+      if (!url || typeof url !== "string") return fallback;
+      const trimmed = url.trim();
+      if (!trimmed) return fallback;
+      if (trimmed === "#" || /^https?:\/\//i.test(trimmed)) return trimmed;
+      return "https://" + trimmed;
+    }
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -266,13 +360,30 @@
       setTimeout(() => t.classList.remove("show"), 2800);
     }
 
+    function updateQuotaDisplay() {
+      const el = document.getElementById("cloudQuotaInfo");
+      if (!el) return;
+      const bytes = new Blob([JSON.stringify(adminData)]).size;
+      const kb = (bytes / 1024).toFixed(1);
+      const pct = Math.min(100, Math.round((bytes / 1000000) * 100));
+      el.innerHTML = `Uso actual en Firebase: <strong>${kb} KB / 1000 KB (${pct}%)</strong>` +
+        (pct > 85 ? ` <span style="color:#ff6b7b;">⚠ Cerca del límite de 1 MB de Firestore; procura borrar fotos viejas que no uses.</span>` : "");
+    }
+
     async function saveToFirebase(successMsg = "✓ Guardado automáticamente en Firebase") {
       try {
-        await CATALOG_REF.set({
+        const payload = {
           ...adminData,
           updatedAt: new Date().toISOString()
-        });
+        };
+        const sizeBytes = new Blob([JSON.stringify(payload)]).size;
+        if (sizeBytes > 1020000) {
+          alert("El catálogo superó el límite de 1 MB de un documento en Firebase (" + (sizeBytes / 1024).toFixed(0) + " KB). Elimina algunas fotos subidas o usa rutas de GitHub para liberar espacio.");
+          return;
+        }
+        await CATALOG_REF.set(payload);
         document.getElementById("firstSyncBanner").style.display = "none";
+        updateQuotaDisplay();
         showToast(successMsg);
       } catch (err) {
         console.error(err);
@@ -302,6 +413,7 @@
         console.warn("Error leyendo Firestore:", err);
       }
       renderAdminUI();
+      renderFormImagesPreview();
     }
 
     auth.onAuthStateChanged((user) => {
@@ -346,56 +458,223 @@
 
     document.getElementById("logoutBtn").addEventListener("click", () => auth.signOut());
 
+    // =======================================================
+    // GESTOR DE FOTOS: SUBIDA COMPRIMIDA + RUTAS/URLs
+    // =======================================================
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("No se pudo leer la imagen."));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Archivo de imagen inválido."));
+          img.onload = () => {
+            const renderScaled = (maxDim, quality) => {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) {
+                  h = Math.round((h * maxDim) / w);
+                  w = maxDim;
+                } else {
+                  w = Math.round((w * maxDim) / h);
+                  h = maxDim;
+                }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.clearRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+
+              // WebP mantiene transparencia y comprime muchísimo; fallback a JPEG si no soporta WebP
+              let dataUrl = canvas.toDataURL("image/webp", quality);
+              if (!dataUrl.startsWith("data:image/webp")) {
+                dataUrl = canvas.toDataURL("image/jpeg", quality);
+              }
+              return dataUrl;
+            };
+
+            let result = renderScaled(720, 0.78);
+            if (result.length > 160000) {
+              result = renderScaled(560, 0.68);
+            }
+            resolve(result);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderFormImagesPreview() {
+      const container = document.getElementById("prodPhotosPreview");
+      if (!container) return;
+
+      if (formImages.length === 0) {
+        container.innerHTML = `<span class="helper-hint" style="grid-column:1 / -1;">Sin fotos cargadas todavía (se mostrará el ícono técnico de respaldo).</span>`;
+        return;
+      }
+
+      container.innerHTML = formImages.map((src, idx) => {
+        const normalized = normalizeImagePath(src);
+        return `
+          <div class="photo-preview-card ${idx === 0 ? "is-cover" : ""}">
+            <span class="photo-preview-badge">${idx === 0 ? "Portada #1" : `Foto #${idx + 1}`}</span>
+            <img src="${escapeHtml(normalized)}" alt="Foto ${idx + 1}" onerror="this.style.opacity='0.25'; this.nextElementSibling.style.display='block';" />
+            <span class="photo-preview-status">No cargó ruta</span>
+            <div class="photo-preview-controls">
+              ${idx > 0 ? `<button type="button" class="photo-mini-btn" onclick="moveFormImage(${idx}, -1)" title="Mover izquierda">←</button>` : ""}
+              ${idx < formImages.length - 1 ? `<button type="button" class="photo-mini-btn" onclick="moveFormImage(${idx}, 1)" title="Mover derecha">→</button>` : ""}
+              <button type="button" class="photo-mini-btn del" onclick="removeFormImage(${idx})" title="Eliminar foto">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.moveFormImage = function(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= formImages.length) return;
+      const temp = formImages[idx];
+      formImages[idx] = formImages[target];
+      formImages[target] = temp;
+      renderFormImagesPreview();
+    };
+
+    window.removeFormImage = function(idx) {
+      formImages.splice(idx, 1);
+      renderFormImagesPreview();
+    };
+
+    function addRouteOrUrlFromInput() {
+      const inp = document.getElementById("prodImageUrlInput");
+      if (!inp) return;
+      const raw = inp.value.trim();
+      if (!raw) return;
+
+      const items = raw
+        .split(/[\n,]+/)
+        .map(normalizeImagePath)
+        .filter(Boolean);
+
+      items.forEach(item => {
+        if (!formImages.includes(item)) formImages.push(item);
+      });
+      inp.value = "";
+      renderFormImagesPreview();
+    }
+
+    document.getElementById("triggerPhotoUploadBtn").addEventListener("click", () => {
+      document.getElementById("prodImageFile").click();
+    });
+
+    document.getElementById("prodImageFile").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      const btn = document.getElementById("triggerPhotoUploadBtn");
+      const oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Comprimiendo foto...";
+
+      try {
+        for (const file of files) {
+          const compressed = await compressImageFile(file);
+          formImages.push(compressed);
+        }
+        renderFormImagesPreview();
+        showToast(`✓ ${files.length} foto${files.length > 1 ? "s" : ""} lista${files.length > 1 ? "s" : ""} (recuerda guardar producto)`);
+      } catch (err) {
+        alert("Error al procesar la imagen: " + err.message);
+      } finally {
+        e.target.value = "";
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
+    });
+
+    document.getElementById("addImageRouteBtn").addEventListener("click", addRouteOrUrlFromInput);
+    document.getElementById("prodImageUrlInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addRouteOrUrlFromInput();
+      }
+    });
+
+    // =======================================================
+    // RENDERIZADO DE ADMIN UI
+    // =======================================================
     function renderAdminUI() {
       document.getElementById("admBcvRate").value = adminData.config.bcvRate;
       document.getElementById("admBcvAuto").value = String(adminData.config.bcvAutoUpdate !== false);
+      document.getElementById("admWaNumber").value = adminData.config.whatsappNumber || "584122017818";
+      document.getElementById("admIgUrl").value = adminData.config.instagramUrl || "https://www.instagram.com/ycarstudireccionhidraulica/";
+      document.getElementById("admMlUrl").value = adminData.config.mercadolibreUrl || "https://www.mercadolibre.com.ve/pagina/tudireccionhidraulicaycars";
       document.getElementById("admFbUrl").value = adminData.config.facebookUrl || "https://www.facebook.com/ycarstudireccionhidraulica";
 
       document.getElementById("admProdCount").textContent = adminData.products.length;
-      document.getElementById("admProductsList").innerHTML = adminData.products.map(p => `
+      document.getElementById("admProductsList").innerHTML = adminData.products.map(p => {
+        const imgs = Array.isArray(p.images) ? p.images.map(normalizeImagePath).filter(Boolean) : [];
+        const thumbSrc = imgs[0] || "";
+        const oemText = (p.oem || "").trim() ? `OEM: ${escapeHtml(p.oem.trim())} · ` : "";
+        return `
         <div class="admin-item">
-          <div>
-            <strong style="font-size:0.9rem;">${p.name}</strong>
-            <div style="font-size:0.78rem; color:var(--text-muted);">OEM: ${p.oem} · US$ ${p.priceUsd} ${p.discount ? `(${p.discount}% OFF)` : "(Sin descuento)"}</div>
+          <div class="admin-item-info">
+            ${thumbSrc ? `<img src="${escapeHtml(thumbSrc)}" alt="" class="admin-item-thumb" onerror="this.style.display='none';" />` : ""}
+            <div style="min-width:0;">
+              <strong style="font-size:0.9rem;">${escapeHtml(p.name)}</strong>
+              <div style="font-size:0.78rem; color:var(--text-muted);">${oemText}US$ ${p.priceUsd} ${p.discount ? `(${p.discount}% OFF)` : "(Sin descuento)"} · 📷 ${imgs.length}</div>
+            </div>
           </div>
           <div class="admin-item-actions">
             <button class="btn-sm edit" onclick="editProduct(${p.id})">Editar</button>
             <button class="btn-sm danger" onclick="deleteProduct(${p.id})">Borrar</button>
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
 
       const reelPositions = ["Tarjeta 1 (Izquierda)", "Tarjeta 2 (Centro-Izq)", "Tarjeta 3 (Centro-Der)", "Tarjeta 4 (Derecha)"];
       document.getElementById("admVideosList").innerHTML = adminData.videos.map((v, idx) => `
         <div class="reel-edit-box">
           <div class="reel-edit-header">
-            <span class="reel-slot-badge">Reel #${idx + 1} · ${v.tag}</span>
+            <span class="reel-slot-badge">Reel #${idx + 1} · ${escapeHtml(v.tag)}</span>
             <small style="color:var(--text-muted); font-size:0.74rem;">${reelPositions[idx] || ""}</small>
           </div>
           <div class="form-group">
             <label>Título del Reel #${idx + 1}</label>
-            <input type="text" class="vid-title" data-idx="${idx}" value="${v.title.replace(/"/g, '&quot;')}" />
+            <input type="text" class="vid-title" data-idx="${idx}" value="${escapeHtml(v.title)}" />
           </div>
           <div class="form-group" style="margin-top:8px;">
             <label>Imagen de portada del Reel #${idx + 1} (ruta o URL)</label>
-            <input type="text" class="vid-cover" data-idx="${idx}" placeholder="img/reels/reel-${idx + 1}.png" value="${(v.cover || `img/reels/reel-${idx + 1}.png`).replace(/"/g, '&quot;')}" />
+            <input type="text" class="vid-cover" data-idx="${idx}" placeholder="img/reels/reel-${idx + 1}.png" value="${escapeHtml(v.cover || `img/reels/reel-${idx + 1}.png`)}" />
           </div>
           <div class="form-group" style="margin-top:8px;">
             <label>Link del Reel #${idx + 1} en Instagram</label>
-            <input type="url" class="vid-url" data-idx="${idx}" value="${v.reelUrl || ""}" />
+            <input type="url" class="vid-url" data-idx="${idx}" value="${escapeHtml(v.reelUrl || "")}" />
           </div>
         </div>
       `).join("");
+
+      updateQuotaDisplay();
     }
 
     document.getElementById("seedInitialBtn").addEventListener("click", () => saveToFirebase("✓ Catálogo inicial publicado en la nube"));
     document.getElementById("pushCloudBtn").addEventListener("click", () => saveToFirebase("✓ Todo sincronizado en Firebase"));
 
     document.getElementById("saveBcvBtn").addEventListener("click", async () => {
+      const rawWa = document.getElementById("admWaNumber").value.replace(/\D/g, "");
       adminData.config.bcvRate = parseFloat(document.getElementById("admBcvRate").value) || 928.55;
       adminData.config.bcvAutoUpdate = document.getElementById("admBcvAuto").value === "true";
-      adminData.config.facebookUrl = document.getElementById("admFbUrl").value.trim() || "https://www.facebook.com/ycarstudireccionhidraulica";
-      await saveToFirebase("✓ Tasa BCV y configuración guardadas");
+      adminData.config.whatsappNumber = rawWa || adminData.config.whatsappNumber || "584122017818";
+      adminData.config.instagramUrl = normalizeExternalUrl(document.getElementById("admIgUrl").value, "https://www.instagram.com/ycarstudireccionhidraulica/");
+      adminData.config.mercadolibreUrl = normalizeExternalUrl(document.getElementById("admMlUrl").value, "https://www.mercadolibre.com.ve/pagina/tudireccionhidraulicaycars");
+      adminData.config.facebookUrl = normalizeExternalUrl(document.getElementById("admFbUrl").value, "https://www.facebook.com/ycarstudireccionhidraulica");
+
+      renderAdminUI();
+      await saveToFirebase("✓ Tasa BCV y todas las redes guardadas");
     });
 
     document.getElementById("saveVideosBtn").addEventListener("click", async () => {
@@ -418,7 +697,7 @@
       document.getElementById("prodId").value = p.id;
       document.getElementById("prodName").value = p.name;
       document.getElementById("prodBrandPart").value = p.brandPart;
-      document.getElementById("prodOem").value = p.oem;
+      document.getElementById("prodOem").value = p.oem || "";
       document.getElementById("prodCategory").value = p.category;
       document.getElementById("prodOrigin").value = p.origin || "";
       document.getElementById("prodCarBrand").value = p.carBrand;
@@ -430,9 +709,13 @@
       document.getElementById("prodDiscount").value = p.discount || 0;
       document.getElementById("prodBadge").value = p.badge || "";
       document.getElementById("prodSvg").value = p.svgType || "rackKit";
-      document.getElementById("prodImages").value = (p.images || []).join("\n");
+      document.getElementById("prodImageUrlInput").value = "";
       document.getElementById("prodDesc").value = p.description || "";
-      window.scrollTo({ top: 360, behavior: "smooth" });
+
+      formImages = Array.isArray(p.images) ? p.images.map(normalizeImagePath).filter(Boolean) : [];
+      renderFormImagesPreview();
+
+      document.getElementById("productFormTitle").scrollIntoView({ behavior: "smooth", block: "start" });
     };
 
     window.deleteProduct = async function(id) {
@@ -445,21 +728,23 @@
     function resetProdForm() {
       document.getElementById("productForm").reset();
       document.getElementById("prodId").value = "";
+      document.getElementById("prodImageUrlInput").value = "";
       document.getElementById("productFormTitle").textContent = "2. Agregar / Editar Producto";
+      formImages = [];
+      renderFormImagesPreview();
     }
     document.getElementById("clearProdForm").addEventListener("click", resetProdForm);
 
     document.getElementById("productForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+
+      // Si quedó una ruta o URL escrita sin hacer clic en "+ Agregar", la incorporamos automáticamente
+      addRouteOrUrlFromInput();
+
       const existingId = parseInt(document.getElementById("prodId").value, 10);
       const priceUsd = parseFloat(document.getElementById("prodPriceUsd").value);
       const discount = parseInt(document.getElementById("prodDiscount").value || "0", 10);
       const oldPriceUsd = discount > 0 ? Number((priceUsd / (1 - discount / 100)).toFixed(2)) : null;
-
-      const images = document.getElementById("prodImages").value
-        .split("\n")
-        .map(s => s.trim())
-        .filter(Boolean);
 
       const item = {
         id: existingId || (Math.max(0, ...adminData.products.map(p => p.id)) + 1),
@@ -480,7 +765,7 @@
         badge: document.getElementById("prodBadge").value.trim(),
         description: document.getElementById("prodDesc").value.trim(),
         svgType: document.getElementById("prodSvg").value,
-        images
+        images: formImages.map(normalizeImagePath).filter(Boolean)
       };
 
       if (existingId) {
