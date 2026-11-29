@@ -1,203 +1,90 @@
 // =======================================================
-// CONFIGURACIÓN GLOBAL Y-CARS (Fácil de migrar a WP API)
+// CONFIGURACIÓN FIREBASE Y-CARS (LECTURA EN TIEMPO REAL)
 // =======================================================
-const CONFIG = {
-  whatsappNumber: "584122017818",
-  bcvRate: 928.55, // Tasa BCV editable en un solo lugar
-  instagramUrl: "https://www.instagram.com/ycarstudireccionhidraulica/"
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyB9xLHWOYKHfTvtnNMNSufUiyMUkAUnT5g",
+  authDomain: "y-cars-2cd41.firebaseapp.com",
+  projectId: "y-cars-2cd41",
+  storageBucket: "y-cars-2cd41.firebasestorage.app",
+  messagingSenderId: "767871495607",
+  appId: "1:767871495607:web:86adc8e0ba14e298d58c32"
 };
 
-// Catálogo basado en los 8 productos reales de Y-CARS en MercadoLibre
-const PRODUCTS = [
-  {
-    id: 1,
-    name: "Kit Bomba Dirección Toyota Corolla 93/02",
-    brandPart: "TRANS-TEC",
-    oem: "8299",
-    origin: "Italia",
-    category: "Kits de Bomba",
-    carBrand: "Toyota",
-    carModel: "Corolla",
-    yearFrom: 1993,
-    yearTo: 2002,
-    engine: "1.6L / 1.8L",
-    priceUsd: 25,
-    oldPriceUsd: 36.25,
-    discount: 31,
-    rating: "5.0",
-    badge: "MÁS VENDIDO",
-    description: "Kit de reparación con estopera y O-rings esenciales para bomba de dirección hidráulica Toyota Corolla 1993-2002.",
-    svgType: "pumpKit"
-  },
-  {
-    id: 2,
-    name: "Bocina Buje Cremallera Cajetín Mecánico Mitsubishi Signo",
-    brandPart: "ALLPARK",
-    oem: "BCM6500",
-    origin: "Italia",
-    category: "Bocinas y Bujes",
-    carBrand: "Mitsubishi",
-    carModel: "Signo",
-    yearFrom: 2000,
-    yearTo: 2012,
-    engine: "Dirección Mecánica",
-    priceUsd: 24,
-    oldPriceUsd: 38,
-    discount: 36,
-    rating: "4.6",
-    badge: "CALIDAD OEM",
-    description: "Bocina guía plástica antirruido de alta precisión para cremallera de cajetín mecánico Mitsubishi Signo.",
-    svgType: "bushing"
-  },
-  {
-    id: 3,
-    name: "Buje Montaje Cajetín Dirección Ford Ecosport",
-    brandPart: "ALLPARK",
-    oem: "BM6434",
-    origin: "Importado OEM",
-    category: "Bocinas y Bujes",
-    carBrand: "Ford",
-    carModel: "Ecosport",
-    yearFrom: 2004,
-    yearTo: 2012,
-    engine: "1.6L / 2.0L (Par x2)",
-    priceUsd: 55,
-    oldPriceUsd: 82.5,
-    discount: 33,
-    rating: "4.9",
-    badge: "ÚLTIMAS 3 UNIDADES",
-    description: "Kit de 2 bujes de montaje en acero y goma reforzada para sujeción del cajetín de dirección hidráulica Ford Ecosport.",
-    svgType: "mountBushing"
-  },
-  {
-    id: 4,
-    name: "Kit Cajetín Dirección Jeep Grand Cherokee WK 05/11",
-    brandPart: "ALLPARK",
-    oem: "3677S",
-    origin: "Importado OEM",
-    category: "Kits de Cajetín",
-    carBrand: "Jeep",
-    carModel: "Grand Cherokee WK",
-    yearFrom: 2005,
-    yearTo: 2011,
-    engine: "Medio Kit / 4 Estoperas",
-    priceUsd: 69,
-    oldPriceUsd: 103.75,
-    discount: 33,
-    rating: "5.0",
-    badge: "OFERTA IMPERDIBLE",
-    description: "Medio kit de reparación (kit de fuga con 4 estoperas y sellos) para cajetín de dirección hidráulica Grand Cherokee WK.",
-    svgType: "rackKit"
-  },
-  {
-    id: 5,
-    name: "Envase Bomba Dirección Jeep Grand Cherokee ZJ Pico Lateral",
-    brandPart: "ALLPARK",
-    oem: "020DEP61242N",
-    origin: "Estados Unidos",
-    category: "Envases y Depósitos",
-    carBrand: "Jeep",
-    carModel: "Grand Cherokee ZJ",
-    yearFrom: 1992,
-    yearTo: 1998,
-    engine: "6 Cil. / 4.0L (Incluye tapa)",
-    priceUsd: 45,
-    oldPriceUsd: 61.25,
-    discount: 26,
-    rating: "4.6",
-    badge: "INCLUYE TAPA",
-    description: "Depósito de aceite hidráulico pico lateral para bomba de dirección Jeep Grand Cherokee ZJ Laredo / Limited 4.0L.",
-    svgType: "reservoir"
-  },
-  {
-    id: 6,
-    name: "Kit Cajetín Dirección Chevrolet Grand Vitara 98-03",
-    brandPart: "ALLPARK",
-    oem: "3149S",
-    origin: "US. Importación",
-    category: "Kits de Cajetín",
-    carBrand: "Chevrolet",
-    carModel: "Grand Vitara",
-    yearFrom: 1998,
-    yearTo: 2003,
-    engine: "Medio Kit / 4 Estoperas",
-    priceUsd: 44,
-    oldPriceUsd: 65,
-    discount: 32,
-    rating: "4.3",
-    badge: "ÚLTIMAS 4 UNIDADES",
-    description: "Kit de fuga con 4 estoperas y sellos de alta presión para cajetín hidráulico Chevrolet Grand Vitara 1998 al 2003.",
-    svgType: "rackKit"
-  },
-  {
-    id: 7,
-    name: "Kit Sello Estopera Cajetín Dirección Ford Tritón 11 Diente",
-    brandPart: "ALLPARK",
-    oem: "3675",
-    origin: "Italia",
-    category: "Kits de Cajetín",
-    carBrand: "Ford",
-    carModel: "F-350 Tritón",
-    yearFrom: 1999,
-    yearTo: 2010,
-    engine: "Línea Pesada (11 Dientes)",
-    priceUsd: 63,
-    oldPriceUsd: 92.5,
-    discount: 31,
-    rating: "4.5",
-    badge: "ÚLTIMA UNIDAD",
-    description: "Kit completo de sellos y estoperas ALLPARK calidad OEM para cajetín de dirección hidráulica Ford F-350 Tritón.",
-    svgType: "rackKit"
-  },
-  {
-    id: 8,
-    name: "Bocina Buje Cremallera Cajetín Mecánico Orinoco / X1 / Arauca",
-    brandPart: "ALLPARK",
-    oem: "BCM6724",
-    origin: "Italia",
-    category: "Bocinas y Bujes",
-    carBrand: "Chery",
-    carModel: "Orinoco / X1 / Arauca",
-    yearFrom: 2011,
-    yearTo: 2020,
-    engine: "Dirección Mecánica",
-    priceUsd: 20,
-    oldPriceUsd: 31,
-    discount: 35,
-    rating: "4.8",
-    badge: "+100 VENDIDOS",
-    description: "Bocina plástica OEM italiana para eliminar juegos y ruidos en el cajetín de dirección mecánica Chery Arauca, X1 y Orinoco.",
-    svgType: "bushing"
+let db = null;
+try {
+  if (typeof firebase !== "undefined") {
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.firestore();
   }
-];
+} catch (err) {
+  console.warn("Firebase no disponible, usando respaldo local:", err);
+}
 
-// Videos reales basados en el feed de @ycarstudireccionhidraulica
-const IG_VIDEOS = [
-  {
-    tag: "DIAGNÓSTICO",
-    title: "5 señales de que tu cajetín está fallando",
-    summary: "Aprende a detectar botes de aceite, volante duro, ruidos al girar o juego excesivo antes de dañar la bomba.",
-    gradient: "linear-gradient(155deg, #3a080f, #11151c)"
-  },
-  {
-    tag: "TIPS DE COMPRA",
-    title: "No te confundas: Nuestros 2 tipos de kits para cajetín",
-    summary: "Te explicamos la diferencia entre el medio kit (4 estoperas) y el kit completo de reparación para no gastar de más.",
-    gradient: "linear-gradient(155deg, #3b3005, #11151c)"
-  },
-  {
-    tag: "PREVENCIÓN",
-    title: "3 fallas de dirección que debes revisar antes de comprar auto usado",
-    summary: "Checklist rápido de Y-CARS para inspeccionar el sistema hidráulico y evitar reparaciones costosas.",
-    gradient: "linear-gradient(155deg, #0d2247, #11151c)"
-  },
-  {
-    tag: "BENEFICIOS",
-    title: "Delivery GRATIS en Caracas y Envíos Nacionales",
-    summary: "Conoce nuestras zonas de entrega gratuita en CCs y cómo despachamos tu pedido el mismo día a todo el país.",
-    gradient: "linear-gradient(155deg, #083324, #11151c)"
+// Estado base inicial desde datos-ycars.js (para carga instantánea)
+const BASE_DATA = JSON.parse(JSON.stringify(window.YCARS_DEFAULT_DATA));
+let CONFIG = BASE_DATA.config;
+let PRODUCTS = BASE_DATA.products;
+let IG_VIDEOS = BASE_DATA.videos;
+
+// =======================================================
+// ACTUALIZACIÓN AUTOMÁTICA DE TASA BCV
+// =======================================================
+const bcvRateDisplay = document.getElementById("bcvRateDisplay");
+const bcvSourceBadge = document.getElementById("bcvSourceBadge");
+
+function updateBcvUi(rate, sourceLabel = "") {
+  CONFIG.bcvRate = Number(rate) || CONFIG.bcvRate;
+  if (bcvRateDisplay) {
+    bcvRateDisplay.textContent = `Bs. ${CONFIG.bcvRate.toLocaleString("es-VE", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    })}`;
   }
-];
+  if (bcvSourceBadge && sourceLabel) {
+    bcvSourceBadge.textContent = sourceLabel;
+  }
+  renderProducts();
+  saveAndRenderCart();
+}
+
+async function fetchLiveBcvRate() {
+  if (!CONFIG.bcvAutoUpdate) {
+    updateBcvUi(CONFIG.bcvRate, "· Manual");
+    return;
+  }
+
+  // 1) API primaria pública DolarAPI Venezuela (oficial BCV)
+  try {
+    const res = await fetch("https://ve.dolarapi.com/v1/dolares/oficial", { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      const rate = parseFloat(data.promedio || data.venta || data.compra);
+      if (rate && rate > 1) {
+        updateBcvUi(rate, "· BCV Live");
+        return;
+      }
+    }
+  } catch (err) {
+    console.warn("Fallo API primaria BCV, intentando respaldo...", err);
+  }
+
+  // 2) API secundaria de respaldo
+  try {
+    const res2 = await fetch("https://pydolarve.org/api/v1/dollar?monitor=bcv", { cache: "no-store" });
+    if (res2.ok) {
+      const data2 = await res2.json();
+      const rate2 = parseFloat(data2.price || data2?.monitors?.bcv?.price);
+      if (rate2 && rate2 > 1) {
+        updateBcvUi(rate2, "· BCV Live");
+        return;
+      }
+    }
+  } catch (err2) {
+    console.warn("Fallo API secundaria BCV, usando tasa local.", err2);
+  }
+
+  updateBcvUi(CONFIG.bcvRate, "· Ref.");
+}
 
 // =======================================================
 // UTILIDADES DE FORMATO Y SVG TÉCNICOS
@@ -244,7 +131,7 @@ function getProductSvg(type) {
 }
 
 // =======================================================
-// ESTADO DE LA APLICACIÓN
+// ESTADO Y FILTROS DE VEHÍCULOS
 // =======================================================
 let state = {
   category: "all",
@@ -256,41 +143,73 @@ let state = {
   cart: JSON.parse(localStorage.getItem("ycars_cart")) || []
 };
 
-// Elementos DOM
 const productsGrid = document.getElementById("productsGrid");
 const resultsCount = document.getElementById("resultsCount");
 const filterBrand = document.getElementById("filterBrand");
 const filterModel = document.getElementById("filterModel");
 const filterYear = document.getElementById("filterYear");
 const filterKeyword = document.getElementById("filterKeyword");
-const bcvRateDisplay = document.getElementById("bcvRateDisplay");
 
-bcvRateDisplay.textContent = `Bs. ${CONFIG.bcvRate.toLocaleString("es-VE", { minimumFractionDigits: 2 })}`;
+const heroBannerImg = document.getElementById("heroBannerImg");
+if (heroBannerImg) {
+  heroBannerImg.addEventListener("error", () => {
+    heroBannerImg.style.display = "none";
+  });
+}
 
-// =======================================================
-// INICIALIZAR FILTROS DE VEHÍCULOS
-// =======================================================
+function applySocialLinks() {
+  if (document.getElementById("socialIg")) document.getElementById("socialIg").href = CONFIG.instagramUrl;
+  if (document.getElementById("igFollowBtn")) document.getElementById("igFollowBtn").href = CONFIG.instagramUrl;
+  if (document.getElementById("socialMl")) document.getElementById("socialMl").href = CONFIG.mercadolibreUrl;
+  if (document.getElementById("navMlLink")) document.getElementById("navMlLink").href = CONFIG.mercadolibreUrl;
+  const fbEl = document.getElementById("socialFb");
+  if (fbEl) {
+    fbEl.href = CONFIG.facebookUrl || "#";
+    if (CONFIG.facebookUrl && CONFIG.facebookUrl !== "#") {
+      fbEl.target = "_blank";
+      fbEl.rel = "noopener";
+    }
+  }
+}
+
+const socialFbEl = document.getElementById("socialFb");
+if (socialFbEl) {
+  socialFbEl.addEventListener("click", (e) => {
+    if (!CONFIG.facebookUrl || CONFIG.facebookUrl === "#") {
+      e.preventDefault();
+      showToast("Página de Facebook próximamente disponible");
+    }
+  });
+}
+
 function initFilters() {
-  const brands = [...new Set(PRODUCTS.map(p => p.carBrand))].sort();
+  const prevBrand = state.brand;
+  filterBrand.innerHTML = `<option value="">Todas las marcas</option>`;
+  const brands = [...new Set(PRODUCTS.map(p => p.carBrand))].filter(Boolean).sort();
   brands.forEach(brand => {
     const opt = document.createElement("option");
     opt.value = brand;
     opt.textContent = brand;
     filterBrand.appendChild(opt);
   });
-  populateModels("");
+  filterBrand.value = brands.includes(prevBrand) ? prevBrand : "";
+  state.brand = filterBrand.value;
+  populateModels(state.brand);
 }
 
 function populateModels(selectedBrand) {
+  const prevModel = state.model;
   filterModel.innerHTML = `<option value="">Todos los modelos</option>`;
   const filtered = selectedBrand ? PRODUCTS.filter(p => p.carBrand === selectedBrand) : PRODUCTS;
-  const models = [...new Set(filtered.map(p => p.carModel))].sort();
+  const models = [...new Set(filtered.map(p => p.carModel))].filter(Boolean).sort();
   models.forEach(model => {
     const opt = document.createElement("option");
     opt.value = model;
     opt.textContent = model;
     filterModel.appendChild(opt);
   });
+  filterModel.value = models.includes(prevModel) ? prevModel : "";
+  state.model = filterModel.value;
 }
 
 filterBrand.addEventListener("change", (e) => {
@@ -347,6 +266,26 @@ document.getElementById("sortSelect").addEventListener("change", (e) => {
 // =======================================================
 // RENDERIZADO DE PRODUCTOS
 // =======================================================
+function renderProductThumbnail(p) {
+  const imgs = Array.isArray(p.images) ? p.images.filter(Boolean) : [];
+  if (imgs.length > 0) {
+    return `
+      <img
+        src="${imgs[0]}"
+        alt="${p.name}"
+        loading="lazy"
+        class="product-thumb-img"
+        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+      />
+      <div class="svg-fallback" style="display:none; align-items:center; justify-content:center;">
+        ${getProductSvg(p.svgType)}
+      </div>
+      ${imgs.length > 1 ? `<span class="product-photos-count">📷 ${imgs.length}</span>` : ""}
+    `;
+  }
+  return getProductSvg(p.svgType);
+}
+
 function renderProducts() {
   let list = PRODUCTS.filter(p => {
     if (state.category !== "all" && p.category !== state.category) return false;
@@ -373,28 +312,30 @@ function renderProducts() {
       <div style="grid-column: 1 / -1; text-align:center; padding:45px; background:var(--bg-card); border-radius:16px; border:1px solid var(--border-metal);">
         <h3>No encontramos ese repuesto en la vista filtrada</h3>
         <p style="color:var(--text-muted); margin:10px 0 18px;">Tenemos +100 piezas en inventario. Escríbenos por WhatsApp con el modelo y año de tu carro.</p>
-        <a href="https://wa.me/${CONFIG.whatsappNumber}?text=Hola%20Y-CARS%2C%20busco%20un%20repuesto%20para%20mi%20veh%C3%ADculo." target="_blank" class="btn-whatsapp">Consultar Stock por WhatsApp</a>
+        <a href="https://wa.me/${CONFIG.whatsappNumber}?text=Hola%20Y-CARS%2C%20busco%20un%20repuesto%20para%20mi%20veh%C3%ADculo." target="_blank" rel="noopener" class="btn-whatsapp">Consultar Stock por WhatsApp</a>
       </div>`;
     return;
   }
 
-  productsGrid.innerHTML = list.map(p => `
+  productsGrid.innerHTML = list.map(p => {
+    const hasDiscount = Number(p.discount) > 0 && Number(p.oldPriceUsd) > Number(p.priceUsd);
+    return `
     <article class="product-card">
       <div class="product-visual" onclick="openProductModal(${p.id})">
-        <span class="product-badge-top">${p.badge}</span>
+        ${p.badge ? `<span class="product-badge-top">${p.badge}</span>` : ""}
         <span class="product-brand-pill">${p.brandPart}</span>
-        ${getProductSvg(p.svgType)}
+        ${renderProductThumbnail(p)}
       </div>
       <div class="product-body">
-        <div class="product-meta">OEM: <strong>${p.oem}</strong> · ★ ${p.rating} · Nuevo</div>
+        <div class="product-meta">OEM: <strong>${p.oem}</strong> · ★ ${p.rating || "5.0"} · Nuevo</div>
         <h3 class="product-title" onclick="openProductModal(${p.id})">${p.name}</h3>
         <div class="product-compat">🚗 ${p.carBrand} ${p.carModel} (${p.yearFrom}-${p.yearTo})</div>
 
         <div class="price-block">
-          <div class="old-price">US$ ${p.oldPriceUsd.toFixed(2)}</div>
+          ${hasDiscount ? `<div class="old-price">US$ ${Number(p.oldPriceUsd).toFixed(2)}</div>` : ""}
           <div class="main-price-row">
             <span class="usd-price">US$ ${p.priceUsd}</span>
-            <span class="off-badge">${p.discount}% OFF</span>
+            ${hasDiscount ? `<span class="off-badge">${p.discount}% OFF</span>` : ""}
           </div>
           <div class="bs-price">${formatBs(p.priceUsd)} <small>(BCV)</small></div>
           <div class="free-shipping">✓ Envío gratis a todo el país</div>
@@ -402,37 +343,43 @@ function renderProducts() {
 
         <div class="card-actions">
           <button class="btn-add-cart" onclick="addToCart(${p.id})">+ Agregar al Carrito</button>
-          <button class="btn-specs" onclick="openProductModal(${p.id})" title="Ver ficha técnica">Ficha</button>
+          <button class="btn-specs" onclick="openProductModal(${p.id})" title="Ver galería y ficha técnica">Ficha</button>
         </div>
       </div>
     </article>
-  `).join("");
+  `}).join("");
 }
 
 // =======================================================
-// RENDERIZADO DE VIDEOS INSTAGRAM
+// VIDEOS INSTAGRAM (REELS EMBEBIDOS REALES)
 // =======================================================
+function extractReelId(url) {
+  if (!url) return "";
+  const match = url.match(/\/reel\/([A-Za-z0-9_-]+)/);
+  return match ? match[1] : "";
+}
+
 function renderVideos() {
   const grid = document.getElementById("videosGrid");
   grid.innerHTML = IG_VIDEOS.map((v, idx) => `
     <article class="video-card" onclick="openVideoModal(${idx})">
-      <div class="video-thumb" style="background: ${v.gradient};">
+      <div class="video-thumb" style="background: ${v.gradient || "linear-gradient(155deg, #3a080f, #11151c)"};">
         <span class="video-tag">${v.tag}</span>
-        <div class="play-circle">▶</div>
+        <div class="play-circle" aria-hidden="true">▶</div>
         <div class="video-caption-overlay">
           <h3>${v.title}</h3>
         </div>
       </div>
       <div class="video-footer">
         <span>@ycarstudireccionhidraulica</span>
-        <strong style="color:var(--ycars-yellow)">Ver resumen →</strong>
+        <strong style="color:var(--ycars-yellow)">Reproducir Reel →</strong>
       </div>
     </article>
   `).join("");
 }
 
 // =======================================================
-// CARRITO DE COMPRAS Y WHATSAPP CHECKOUT
+// CARRITO DE COMPRAS Y WHATSAPP CHECKOUT CON NOMBRE
 // =======================================================
 const cartDrawer = document.getElementById("cartDrawer");
 const cartOverlay = document.getElementById("cartOverlay");
@@ -511,14 +458,26 @@ window.removeFromCart = function(productId) {
 
 document.getElementById("sendWhatsAppOrder").addEventListener("click", () => {
   if (state.cart.length === 0) return;
+
+  const nameInput = document.getElementById("checkoutCustomerName");
+  const customerName = nameInput.value.trim();
+  if (!customerName) {
+    nameInput.classList.add("input-error");
+    nameInput.focus();
+    showToast("Por favor escribe tu nombre antes de enviar el pedido");
+    return;
+  }
+  nameInput.classList.remove("input-error");
+
   const payment = document.getElementById("checkoutPayment").value;
   const delivery = document.getElementById("checkoutDelivery").value;
   const totalUsd = state.cart.reduce((acc, item) => acc + item.priceUsd * item.qty, 0);
 
-  let msg = `¡Hola *Y-CARS*! Quisiera realizar el siguiente pedido desde la web:\n\n`;
+  let msg = `¡Hola *Y-CARS*! Mi nombre es *${customerName}* y quisiera realizar el siguiente pedido desde la web:\n\n`;
   state.cart.forEach((item, i) => {
     msg += `${i + 1}. *${item.name}* (OEM: ${item.oem})\n   Cantidad: ${item.qty} x US$ ${item.priceUsd} = US$ ${(item.qty * item.priceUsd).toFixed(2)}\n`;
   });
+  msg += `\n*Cliente:* ${customerName}`;
   msg += `\n*Subtotal:* US$ ${totalUsd.toFixed(2)}`;
   msg += `\n*Equivalente BCV:* ${formatBs(totalUsd)}`;
   msg += `\n*Método de pago:* ${payment}`;
@@ -530,15 +489,75 @@ document.getElementById("sendWhatsAppOrder").addEventListener("click", () => {
 });
 
 // =======================================================
-// MODALES Y MAPA DESPLEGABLE
+// MODAL PRODUCTO CON GALERÍA CARRUSEL + MODAL VIDEO REELS
 // =======================================================
 const productModal = document.getElementById("productModalOverlay");
 const videoModal = document.getElementById("videoModalOverlay");
 
+let galleryState = { images: [], index: 0, svgType: "rackKit", productName: "" };
+
+function renderGallerySlide() {
+  const stage = document.getElementById("galleryStage");
+  const thumbs = document.getElementById("galleryThumbs");
+  if (!stage) return;
+
+  const total = galleryState.images.length;
+  const currentImg = total > 0 ? galleryState.images[galleryState.index] : null;
+
+  stage.innerHTML = `
+    ${total > 1 ? `<button class="gallery-arrow prev" onclick="changeGallerySlide(-1)" aria-label="Foto anterior">‹</button>` : ""}
+    ${currentImg ? `
+      <img src="${currentImg}" alt="${galleryState.productName} - foto ${galleryState.index + 1}" class="gallery-main-img"
+        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+      <div style="display:none; flex-direction:column; align-items:center; gap:8px;">
+        ${getProductSvg(galleryState.svgType)}
+        <small style="color:var(--text-muted); font-size:0.74rem;">Pendiente subir: ${currentImg}</small>
+      </div>
+    ` : getProductSvg(galleryState.svgType)}
+    ${total > 1 ? `<button class="gallery-arrow next" onclick="changeGallerySlide(1)" aria-label="Siguiente foto">›</button>` : ""}
+    ${total > 0 ? `<span class="gallery-counter">${galleryState.index + 1} / ${total}</span>` : ""}
+  `;
+
+  if (thumbs) {
+    thumbs.innerHTML = total > 1 ? galleryState.images.map((src, i) => `
+      <button class="gallery-thumb-btn ${i === galleryState.index ? "active" : ""}" onclick="setGallerySlide(${i})" aria-label="Ver imagen ${i + 1}">
+        <img src="${src}" alt="" onerror="this.style.opacity='0.25';" />
+      </button>
+    `).join("") : "";
+  }
+}
+
+window.changeGallerySlide = function(delta) {
+  const total = galleryState.images.length;
+  if (total <= 1) return;
+  galleryState.index = (galleryState.index + delta + total) % total;
+  renderGallerySlide();
+};
+
+window.setGallerySlide = function(idx) {
+  galleryState.index = idx;
+  renderGallerySlide();
+};
+
 window.openProductModal = function(id) {
   const p = PRODUCTS.find(x => x.id === id);
   if (!p) return;
+
+  galleryState = {
+    images: Array.isArray(p.images) ? p.images.filter(Boolean) : [],
+    index: 0,
+    svgType: p.svgType,
+    productName: p.name
+  };
+
+  const hasDiscount = Number(p.discount) > 0 && Number(p.oldPriceUsd) > Number(p.priceUsd);
+
   document.getElementById("productModalContent").innerHTML = `
+    <div class="modal-gallery">
+      <div class="gallery-stage" id="galleryStage"></div>
+      <div class="gallery-thumbs" id="galleryThumbs"></div>
+    </div>
+
     <span class="section-tag">${p.category.toUpperCase()}</span>
     <h2 style="margin-bottom:8px;">${p.name}</h2>
     <p style="color:var(--text-muted); margin-bottom:16px;">${p.description}</p>
@@ -552,7 +571,8 @@ window.openProductModal = function(id) {
     </table>
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-top:18px;">
       <div>
-        <div class="usd-price">US$ ${p.priceUsd} <span class="off-badge">${p.discount}% OFF</span></div>
+        ${hasDiscount ? `<div class="old-price">US$ ${Number(p.oldPriceUsd).toFixed(2)}</div>` : ""}
+        <div class="usd-price">US$ ${p.priceUsd} ${hasDiscount ? `<span class="off-badge">${p.discount}% OFF</span>` : ""}</div>
         <div class="bs-price">${formatBs(p.priceUsd)} (Tasa BCV)</div>
       </div>
       <button class="btn-primary" onclick="addToCart(${p.id}); document.getElementById('productModalOverlay').classList.remove('active');">
@@ -560,58 +580,157 @@ window.openProductModal = function(id) {
       </button>
     </div>
   `;
+  renderGallerySlide();
   productModal.classList.add("active");
 };
 
 window.openVideoModal = function(idx) {
   const v = IG_VIDEOS[idx];
+  const reelId = extractReelId(v.reelUrl);
+  const embedSrc = reelId ? `https://www.instagram.com/reel/${reelId}/embed/` : "";
+
   document.getElementById("videoModalContent").innerHTML = `
     <span class="section-tag">${v.tag} · INSTAGRAM REEL</span>
-    <h2 style="margin-bottom:12px;">${v.title}</h2>
-    <p style="color:var(--text-muted); margin-bottom:20px;">${v.summary}</p>
-    <div style="background:var(--bg-card); padding:18px; border-radius:12px; border:1px solid var(--border-metal); margin-bottom:20px;">
-      <p style="font-size:0.9rem;">💡 <strong>Nota para la versión final:</strong> Aquí podemos incrustar el código <em>Embed</em> directo del Reel de Instagram o archivo MP4 optimizado.</p>
-    </div>
-    <a href="${CONFIG.instagramUrl}" target="_blank" rel="noopener" class="btn-instagram" style="display:inline-block;">
-      Ver video completo en @ycarstudireccionhidraulica →
+    <h2 style="font-size:1.18rem; margin-bottom:8px;">${v.title}</h2>
+    <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:10px;">${v.summary}</p>
+    ${embedSrc ? `
+      <div class="ig-embed-wrap">
+        <iframe src="${embedSrc}" allowfullscreen scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" title="${v.title}"></iframe>
+      </div>
+    ` : ""}
+    <a href="${v.reelUrl || CONFIG.instagramUrl}" target="_blank" rel="noopener" class="btn-instagram full-width">
+      Abrir Reel directamente en Instagram →
     </a>
   `;
   videoModal.classList.add("active");
 };
 
 document.getElementById("closeProductModal").addEventListener("click", () => productModal.classList.remove("active"));
-document.getElementById("closeVideoModal").addEventListener("click", () => videoModal.classList.remove("active"));
+document.getElementById("closeVideoModal").addEventListener("click", () => {
+  videoModal.classList.remove("active");
+  document.getElementById("videoModalContent").innerHTML = "";
+});
 productModal.addEventListener("click", (e) => { if (e.target === productModal) productModal.classList.remove("active"); });
-videoModal.addEventListener("click", (e) => { if (e.target === videoModal) videoModal.classList.remove("active"); });
+videoModal.addEventListener("click", (e) => {
+  if (e.target === videoModal) {
+    videoModal.classList.remove("active");
+    document.getElementById("videoModalContent").innerHTML = "";
+  }
+});
 
-// Mapa Google Maps desplegable
+// =======================================================
+// MAPA LEAFLET DESPLEGABLE CON PIN Y-CARS
+// =======================================================
 const toggleMapBtn = document.getElementById("toggleMapBtn");
 const mapCollapse = document.getElementById("mapCollapse");
-const mapIframe = document.getElementById("googleMapIframe");
+let leafletMapInstance = null;
+
+function initYcarsLeafletMap() {
+  if (leafletMapInstance || typeof L === "undefined") return;
+  const lat = 10.482881186144612;
+  const lng = -66.93840917078955;
+
+  leafletMapInstance = L.map("ycarsLeafletMap", {
+    center: [lat, lng],
+    zoom: 17,
+    scrollWheelZoom: false
+  });
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "© OpenStreetMap"
+  }).addTo(leafletMapInstance);
+
+  const shieldIcon = L.divIcon({
+    className: "",
+    iconSize: [90, 74],
+    iconAnchor: [45, 56],
+    popupAnchor: [0, -54],
+    html: `
+      <div class="ycars-map-pin">
+        <div class="ycars-pin-ring">
+          <svg width="30" height="34" viewBox="0 0 64 72" fill="none">
+            <path d="M32 3L59 13V34C59 51.5 46.8 64.2 32 69C17.2 64.2 5 51.5 5 34V13L32 3Z" fill="#C8102E" stroke="#FFD100" stroke-width="4"/>
+            <path d="M18.5 19H27L32 30.5L37 19H45.5L35.8 38.2V51H28.2V38.2L18.5 19Z" fill="#FFD100"/>
+          </svg>
+        </div>
+        <span class="ycars-pin-label">Y-CARS</span>
+      </div>`
+  });
+
+  const marker = L.marker([lat, lng], { icon: shieldIcon }).addTo(leafletMapInstance);
+  marker.bindPopup(`
+    <div style="font-family:sans-serif; color:#111; min-width:190px;">
+      <strong style="color:#C8102E;">Y-Cars Tu Dirección Hidráulica</strong><br/>
+      <small>Urb. El Paraíso, Av. Washington, Qta. San José, Caracas 1020.</small><br/>
+      <a href="https://www.google.com/maps/search/?api=1&query=${lat},${lng}" target="_blank" style="color:#0d47a1; font-weight:700;">Cómo llegar →</a>
+    </div>
+  `).openPopup();
+}
 
 toggleMapBtn.addEventListener("click", () => {
   const isOpen = mapCollapse.classList.toggle("open");
   toggleMapBtn.setAttribute("aria-expanded", isOpen);
-  toggleMapBtn.textContent = isOpen ? "✕ Ocultar Mapa" : "📍 Ver Mapa de Ubicación (Google Maps)";
-  if (isOpen && !mapIframe.src) {
-    mapIframe.src = mapIframe.dataset.src;
+  toggleMapBtn.querySelector("span").textContent = isOpen ? "Ocultar Mapa" : "Ver Mapa de Ubicación";
+
+  if (isOpen) {
+    initYcarsLeafletMap();
+    setTimeout(() => {
+      if (leafletMapInstance) leafletMapInstance.invalidateSize();
+    }, 360);
   }
 });
 
 // Menú móvil
-document.getElementById("menuToggle").addEventListener("click", () => {
-  document.getElementById("navLinks").classList.toggle("open");
+const menuToggle = document.getElementById("menuToggle");
+const navLinks = document.getElementById("navLinks");
+menuToggle.addEventListener("click", () => {
+  const open = navLinks.classList.toggle("open");
+  menuToggle.setAttribute("aria-expanded", open);
+});
+navLinks.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", () => navLinks.classList.remove("open"));
 });
 
 function showToast(text) {
   const toast = document.getElementById("toast");
   toast.textContent = text;
   toast.classList.add("show");
-  setTimeout(() => toast.classList.remove("show"), 2200);
+  setTimeout(() => toast.classList.remove("show"), 2600);
 }
 
-// Inicialización
-initFilters();
-renderProducts();
-renderVideos();
-saveAndRenderCart();
+// =======================================================
+// SINCRONIZACIÓN EN TIEMPO REAL CON FIRESTORE
+// =======================================================
+function applyDataAndRender(remoteData) {
+  if (remoteData) {
+    CONFIG = { ...BASE_DATA.config, ...(remoteData.config || {}) };
+    if (Array.isArray(remoteData.products)) PRODUCTS = remoteData.products;
+    if (Array.isArray(remoteData.videos) && remoteData.videos.length) IG_VIDEOS = remoteData.videos;
+  }
+  applySocialLinks();
+  initFilters();
+  renderVideos();
+  updateBcvUi(CONFIG.bcvRate);
+  fetchLiveBcvRate();
+}
+
+// 1. Pintar inmediatamente con datos locales
+applyDataAndRender(null);
+
+// 2. Escuchar actualizaciones automáticas desde Firebase en vivo
+if (db) {
+  db.collection("ycars").doc("catalog").onSnapshot(
+    (doc) => {
+      if (doc.exists) {
+        applyDataAndRender(doc.data());
+      }
+    },
+    (error) => {
+      console.warn("Escucha Firestore en modo respaldo local:", error.message);
+    }
+  );
+}
+
+// 3. Re-consultar tasa oficial BCV varias veces al día
+setInterval(fetchLiveBcvRate, (CONFIG.bcvApiIntervalMinutes || 120) * 60 * 1000);

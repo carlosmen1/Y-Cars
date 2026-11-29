@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Admin Y-CARS | Firebase Cloud</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .admin-wrap { padding: 40px 0 80px; }
+    .login-box { max-width: 440px; margin: 70px auto; background: var(--bg-card); border: 1px solid var(--border-glow); border-radius: 18px; padding: 30px; }
+    .admin-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 24px; align-items: start; }
+    .admin-card { background: var(--bg-card); border: 1px solid var(--border-metal); border-radius: 16px; padding: 22px; margin-bottom: 20px; }
+    .admin-card h2 { font-family: 'Orbitron', sans-serif; font-size: 1.08rem; color: var(--ycars-yellow); margin-bottom: 14px; }
+    .admin-list { display: flex; flex-direction: column; gap: 10px; max-height: 620px; overflow-y: auto; }
+    .admin-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--bg-surface); border: 1px solid var(--border-metal); padding: 12px; border-radius: 12px; }
+    .admin-item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .btn-sm { padding: 7px 11px; border-radius: 8px; border: 1px solid var(--border-metal); background: var(--bg-card); color: #fff; cursor: pointer; font-size: 0.78rem; font-weight: 700; }
+    .btn-sm.danger { border-color: #ff223d; color: #ff6b7b; }
+    .btn-sm.edit { border-color: var(--ycars-yellow); color: var(--ycars-yellow); }
+    .topbar-admin { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    .notice-box { background: rgba(0, 208, 132, 0.1); border: 1px solid rgba(0, 208, 132, 0.35); padding: 14px 16px; border-radius: 12px; font-size: 0.86rem; margin-bottom: 20px; color: #e5ecf6; }
+    .sync-banner { background: rgba(255, 209, 0, 0.12); border: 1px solid var(--ycars-yellow); padding: 16px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    @media (max-width: 920px) { .admin-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-text">
+          <span class="brand-name">Y-CARS ADMIN</span>
+          <span class="brand-sub">CONECTADO A FIREBASE CLOUD</span>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <a href="index.html" class="btn-ml-yellow">Ver Tienda →</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-wrap">
+    <!-- Pantalla de Login con Correo y Contraseña de Firebase -->
+    <section id="loginSection" class="login-box">
+      <span class="section-tag">ACCESO SEGURO FIREBASE</span>
+      <h1 style="font-family:'Orbitron',sans-serif; font-size:1.35rem; margin-bottom:14px;">Iniciar Sesión Admin</h1>
+      <form id="loginForm" class="quick-search-form">
+        <div class="form-group">
+          <label for="adminEmail">Correo de Administrador</label>
+          <input type="email" id="adminEmail" required placeholder="tu-correo@gmail.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="adminPass">Contraseña</label>
+          <input type="password" id="adminPass" required placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn-primary full-width" id="loginSubmitBtn">Entrar al Panel</button>
+      </form>
+      <p id="loginError" style="color:#ff5b6e; font-size:0.85rem; margin-top:12px; display:none;"></p>
+    </section>
+
+    <!-- Panel Principal -->
+    <section id="panelSection" style="display:none;">
+      <div class="topbar-admin">
+        <div>
+          <span class="section-tag">SESIÓN: <span id="loggedEmailText"></span></span>
+          <h1 style="font-family:'Orbitron',sans-serif; font-size:1.6rem;">Gestor en Tiempo Real Y-CARS</h1>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn-whatsapp" id="pushCloudBtn">☁️ Guardar / Sincronizar Todo en la Nube</button>
+          <button class="btn-ghost" id="downloadDataBtn">⬇ Respaldo datos-ycars.js</button>
+          <button class="btn-sm danger" id="logoutBtn">Cerrar sesión</button>
+        </div>
+      </div>
+
+      <div id="firstSyncBanner" class="sync-banner" style="display:none;">
+        <div>
+          <strong>⚡ Base de datos Firebase vacía por primera vez:</strong>
+          <p style="font-size:0.84rem; color:var(--text-muted); margin-top:2px;">Haz clic en el botón para subir tus 8 productos iniciales, tasa BCV y 4 Reels de Instagram a Firebase.</p>
+        </div>
+        <button class="btn-primary" id="seedInitialBtn">Subir Catálogo Inicial Ahora</button>
+      </div>
+
+      <div class="notice-box" id="cloudStatusBox">
+        🟢 <strong>Guardado automático en la nube activo:</strong> Cada cambio que hagas aquí (productos, precios, BCV o Reels) se guarda en Firebase y tus clientes lo ven al instante desde su teléfono sin volver a subir archivos a GitHub.
+      </div>
+
+      <div class="admin-grid">
+        <!-- Columna izquierda: BCV + Formulario Producto -->
+        <div>
+          <div class="admin-card">
+            <h2>1. Tasa BCV y Redes Sociales</h2>
+            <div class="quick-search-form">
+              <div class="form-group">
+                <label for="admBcvRate">Tasa BCV manual / respaldo (Bs.)</label>
+                <input type="number" step="0.01" id="admBcvRate" />
+              </div>
+              <div class="form-group">
+                <label for="admBcvAuto">Modo de actualización BCV</label>
+                <select id="admBcvAuto">
+                  <option value="true">Automático (API BCV varias veces al día + respaldo manual)</option>
+                  <option value="false">Solo Manual (Fijar la tasa de arriba)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="admFbUrl">Link de Facebook (cuando lo tengas)</label>
+                <input type="text" id="admFbUrl" placeholder="https://www.facebook.com/..." />
+              </div>
+              <button type="button" class="btn-primary" id="saveBcvBtn">Guardar Configuración en Firebase</button>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <h2 id="productFormTitle">2. Agregar / Editar Producto</h2>
+            <form id="productForm" class="quick-search-form">
+              <input type="hidden" id="prodId" />
+              <div class="form-group">
+                <label>Nombre del Producto *</label>
+                <input type="text" id="prodName" required placeholder="Ej: Kit Bomba Dirección Toyota Corolla 93/02" />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Marca Repuesto *</label>
+                  <input type="text" id="prodBrandPart" required placeholder="ALLPARK / TRANS-TEC" />
+                </div>
+                <div class="form-group">
+                  <label>Código OEM *</label>
+                  <input type="text" id="prodOem" required placeholder="8299" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Categoría *</label>
+                  <select id="prodCategory">
+                    <option>Kits de Cajetín</option>
+                    <option>Kits de Bomba</option>
+                    <option>Bocinas y Bujes</option>
+                    <option>Envases y Depósitos</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Procedencia</label>
+                  <input type="text" id="prodOrigin" placeholder="Italia / USA" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Marca Vehículo *</label>
+                  <input type="text" id="prodCarBrand" required placeholder="Toyota" />
+                </div>
+                <div class="form-group">
+                  <label>Modelo *</label>
+                  <input type="text" id="prodCarModel" required placeholder="Corolla" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Año Desde</label>
+                  <input type="number" id="prodYearFrom" value="2000" />
+                </div>
+                <div class="form-group">
+                  <label>Año Hasta</label>
+                  <input type="number" id="prodYearTo" value="2015" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Motor / Especificación</label>
+                <input type="text" id="prodEngine" placeholder="Ej: 1.6L / Medio Kit 4 Estoperas" />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Precio Final USD *</label>
+                  <input type="number" step="0.01" id="prodPriceUsd" required />
+                </div>
+                <div class="form-group">
+                  <label>% Descuento (0 = sin descuento)</label>
+                  <input type="number" id="prodDiscount" value="0" min="0" max="90" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Etiqueta (Badge)</label>
+                  <input type="text" id="prodBadge" placeholder="MÁS VENDIDO / NUEVO" />
+                </div>
+                <div class="form-group">
+                  <label>Ícono respaldo (si no hay foto)</label>
+                  <select id="prodSvg">
+                    <option value="rackKit">Kit de Cajetín</option>
+                    <option value="pumpKit">Kit de Bomba</option>
+                    <option value="bushing">Bocina Cremallera</option>
+                    <option value="mountBushing">Bujes Montaje</option>
+                    <option value="reservoir">Envase / Depósito</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Fotos .png o URLs (una por línea, ej: img/productos/foto-1.png)</label>
+                <textarea id="prodImages" rows="3" style="width:100%; background:#0b0e13; color:#fff; border:1px solid var(--border-metal); border-radius:10px; padding:10px;" placeholder="img/productos/foto-1.png&#10;img/productos/foto-2.png"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Descripción técnica</label>
+                <textarea id="prodDesc" rows="3" style="width:100%; background:#0b0e13; color:#fff; border:1px solid var(--border-metal); border-radius:10px; padding:10px;"></textarea>
+              </div>
+              <div style="display:flex; gap:10px;">
+                <button type="submit" class="btn-primary" style="flex:1;">Guardar Producto en Firebase</button>
+                <button type="button" class="btn-ghost" id="clearProdForm">Limpiar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Columna derecha: Lista de productos + Videos IG -->
+        <div>
+          <div class="admin-card">
+            <h2>Productos en Catálogo (<span id="admProdCount">0</span>)</h2>
+            <div class="admin-list" id="admProductsList"></div>
+          </div>
+
+          <div class="admin-card">
+            <h2>3. Videos de Instagram (4 Reels)</h2>
+            <div id="admVideosList" class="quick-search-form"></div>
+            <button type="button" class="btn-primary full-width" style="margin-top:14px;" id="saveVideosBtn">Guardar Reels en Firebase</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="datos-ycars.js"></script>
+
+  <script>
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyB9xLHWOYKHfTvtnNMNSufUiyMUkAUnT5g",
+      authDomain: "y-cars-2cd41.firebaseapp.com",
+      projectId: "y-cars-2cd41",
+      storageBucket: "y-cars-2cd41.firebasestorage.app",
+      messagingSenderId: "767871495607",
+      appId: "1:767871495607:web:86adc8e0ba14e298d58c32"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const CATALOG_REF = db.collection("ycars").doc("catalog");
+
+    let adminData = JSON.parse(JSON.stringify(window.YCARS_DEFAULT_DATA));
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2800);
+    }
+
+    async function saveToFirebase(successMsg = "✓ Guardado automáticamente en Firebase") {
+      try {
+        await CATALOG_REF.set({
+          ...adminData,
+          updatedAt: new Date().toISOString()
+        });
+        document.getElementById("firstSyncBanner").style.display = "none";
+        showToast(successMsg);
+      } catch (err) {
+        console.error(err);
+        if (err.code === "permission-denied") {
+          alert("Permiso denegado en Firestore. Verifica en Firebase -> Firestore -> Reglas que el correo permitido sea exactamente: " + auth.currentUser.email);
+        } else {
+          alert("Error al guardar en Firebase: " + err.message);
+        }
+      }
+    }
+
+    async function loadFromFirebase() {
+      try {
+        const doc = await CATALOG_REF.get();
+        if (doc.exists) {
+          const remote = doc.data();
+          adminData = {
+            config: { ...window.YCARS_DEFAULT_DATA.config, ...(remote.config || {}) },
+            videos: Array.isArray(remote.videos) && remote.videos.length ? remote.videos : window.YCARS_DEFAULT_DATA.videos,
+            products: Array.isArray(remote.products) ? remote.products : window.YCARS_DEFAULT_DATA.products
+          };
+          document.getElementById("firstSyncBanner").style.display = "none";
+        } else {
+          document.getElementById("firstSyncBanner").style.display = "flex";
+        }
+      } catch (err) {
+        console.warn("Error leyendo Firestore:", err);
+      }
+      renderAdminUI();
+    }
+
+    // Sesión Firebase Auth
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        document.getElementById("loginSection").style.display = "none";
+        document.getElementById("panelSection").style.display = "block";
+        document.getElementById("loggedEmailText").textContent = user.email;
+        loadFromFirebase();
+      } else {
+        document.getElementById("loginSection").style.display = "block";
+        document.getElementById("panelSection").style.display = "none";
+      }
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("adminEmail").value.trim();
+      const pass = document.getElementById("adminPass").value;
+      const errBox = document.getElementById("loginError");
+      const btn = document.getElementById("loginSubmitBtn");
+
+      errBox.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = "Verificando...";
+
+      try {
+        await auth.signInWithEmailAndPassword(email, pass);
+      } catch (err) {
+        errBox.style.display = "block";
+        if (err.code === "auth/unauthorized-domain") {
+          errBox.textContent = "Dominio no autorizado. Agrégalo en Firebase -> Authentication -> Settings -> Authorized domains.";
+        } else {
+          errBox.textContent = "Correo o contraseña incorrectos (" + err.code + ").";
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Entrar al Panel";
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => auth.signOut());
+
+    function renderAdminUI() {
+      document.getElementById("admBcvRate").value = adminData.config.bcvRate;
+      document.getElementById("admBcvAuto").value = String(adminData.config.bcvAutoUpdate !== false);
+      document.getElementById("admFbUrl").value = adminData.config.facebookUrl || "#";
+
+      document.getElementById("admProdCount").textContent = adminData.products.length;
+      document.getElementById("admProductsList").innerHTML = adminData.products.map(p => `
+        <div class="admin-item">
+          <div>
+            <strong style="font-size:0.9rem;">${p.name}</strong>
+            <div style="font-size:0.78rem; color:var(--text-muted);">OEM: ${p.oem} · US$ ${p.priceUsd} ${p.discount ? `(${p.discount}% OFF)` : "(Sin descuento)"}</div>
+          </div>
+          <div class="admin-item-actions">
+            <button class="btn-sm edit" onclick="editProduct(${p.id})">Editar</button>
+            <button class="btn-sm danger" onclick="deleteProduct(${p.id})">Borrar</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("admVideosList").innerHTML = adminData.videos.map((v, idx) => `
+        <div style="background:var(--bg-surface); padding:12px; border-radius:10px; border:1px solid var(--border-metal);">
+          <strong style="font-size:0.82rem; color:var(--ycars-yellow);">Reel #${idx + 1} (${v.tag})</strong>
+          <div class="form-group" style="margin-top:6px;">
+            <label>Título</label>
+            <input type="text" class="vid-title" data-idx="${idx}" value="${v.title.replace(/"/g, '&quot;')}" />
+          </div>
+          <div class="form-group" style="margin-top:6px;">
+            <label>Link del Reel de Instagram</label>
+            <input type="url" class="vid-url" data-idx="${idx}" value="${v.reelUrl || ""}" />
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("seedInitialBtn").addEventListener("click", () => saveToFirebase("✓ Catálogo inicial publicado en la nube"));
+    document.getElementById("pushCloudBtn").addEventListener("click", () => saveToFirebase("✓ Todo sincronizado en Firebase"));
+
+    document.getElementById("saveBcvBtn").addEventListener("click", async () => {
+      adminData.config.bcvRate = parseFloat(document.getElementById("admBcvRate").value) || 928.55;
+      adminData.config.bcvAutoUpdate = document.getElementById("admBcvAuto").value === "true";
+      adminData.config.facebookUrl = document.getElementById("admFbUrl").value.trim() || "#";
+      await saveToFirebase("✓ Tasa BCV y configuración guardadas");
+    });
+
+    document.getElementById("saveVideosBtn").addEventListener("click", async () => {
+      document.querySelectorAll(".vid-title").forEach(inp => {
+        adminData.videos[inp.dataset.idx].title = inp.value.trim();
+      });
+      document.querySelectorAll(".vid-url").forEach(inp => {
+        adminData.videos[inp.dataset.idx].reelUrl = inp.value.trim();
+      });
+      await saveToFirebase("✓ Reels de Instagram actualizados en Firebase");
+    });
+
+    window.editProduct = function(id) {
+      const p = adminData.products.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("productFormTitle").textContent = "Editando: " + p.name;
+      document.getElementById("prodId").value = p.id;
+      document.getElementById("prodName").value = p.name;
+      document.getElementById("prodBrandPart").value = p.brandPart;
+      document.getElementById("prodOem").value = p.oem;
+      document.getElementById("prodCategory").value = p.category;
+      document.getElementById("prodOrigin").value = p.origin || "";
+      document.getElementById("prodCarBrand").value = p.carBrand;
+      document.getElementById("prodCarModel").value = p.carModel;
+      document.getElementById("prodYearFrom").value = p.yearFrom;
+      document.getElementById("prodYearTo").value = p.yearTo;
+      document.getElementById("prodEngine").value = p.engine || "";
+      document.getElementById("prodPriceUsd").value = p.priceUsd;
+      document.getElementById("prodDiscount").value = p.discount || 0;
+      document.getElementById("prodBadge").value = p.badge || "";
+      document.getElementById("prodSvg").value = p.svgType || "rackKit";
+      document.getElementById("prodImages").value = (p.images || []).join("\n");
+      document.getElementById("prodDesc").value = p.description || "";
+      window.scrollTo({ top: 360, behavior: "smooth" });
+    };
+
+    window.deleteProduct = async function(id) {
+      if (!confirm("¿Eliminar este producto del catálogo en vivo?")) return;
+      adminData.products = adminData.products.filter(x => x.id !== id);
+      renderAdminUI();
+      await saveToFirebase("✓ Producto eliminado de Firebase");
+    };
+
+    function resetProdForm() {
+      document.getElementById("productForm").reset();
+      document.getElementById("prodId").value = "";
+      document.getElementById("productFormTitle").textContent = "2. Agregar / Editar Producto";
+    }
+    document.getElementById("clearProdForm").addEventListener("click", resetProdForm);
+
+    document.getElementById("productForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const existingId = parseInt(document.getElementById("prodId").value, 10);
+      const priceUsd = parseFloat(document.getElementById("prodPriceUsd").value);
+      const discount = parseInt(document.getElementById("prodDiscount").value || "0", 10);
+      const oldPriceUsd = discount > 0 ? Number((priceUsd / (1 - discount / 100)).toFixed(2)) : null;
+
+      const images = document.getElementById("prodImages").value
+        .split("\n")
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const item = {
+        id: existingId || (Math.max(0, ...adminData.products.map(p => p.id)) + 1),
+        name: document.getElementById("prodName").value.trim(),
+        brandPart: document.getElementById("prodBrandPart").value.trim(),
+        oem: document.getElementById("prodOem").value.trim(),
+        origin: document.getElementById("prodOrigin").value.trim() || "Importado OEM",
+        category: document.getElementById("prodCategory").value,
+        carBrand: document.getElementById("prodCarBrand").value.trim(),
+        carModel: document.getElementById("prodCarModel").value.trim(),
+        yearFrom: parseInt(document.getElementById("prodYearFrom").value || "2000", 10),
+        yearTo: parseInt(document.getElementById("prodYearTo").value || "2020", 10),
+        engine: document.getElementById("prodEngine").value.trim(),
+        priceUsd,
+        oldPriceUsd,
+        discount,
+        rating: "5.0",
+        badge: document.getElementById("prodBadge").value.trim(),
+        description: document.getElementById("prodDesc").value.trim(),
+        svgType: document.getElementById("prodSvg").value,
+        images
+      };
+
+      if (existingId) {
+        const idx = adminData.products.findIndex(p => p.id === existingId);
+        if (idx !== -1) adminData.products[idx] = item;
+      } else {
+        adminData.products.unshift(item);
+      }
+
+      renderAdminUI();
+      resetProdForm();
+      await saveToFirebase("✓ Producto guardado y publicado en vivo");
+    });
+
+    document.getElementById("downloadDataBtn").addEventListener("click", () => {
+      const content = `// Respaldo generado desde admin.html de Y-CARS\nwindow.YCARS_DEFAULT_DATA = ${JSON.stringify(adminData, null, 2)};\n`;
+      const blob = new Blob([content], { type: "application/javascript;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "datos-ycars.js";
+      a.click();
+      showToast("✓ Respaldo descargado");
+    });
+  </script>
+</body>
+</html>
