@@ -401,8 +401,11 @@ function renderVideos() {
 // =======================================================
 const cartDrawer = document.getElementById("cartDrawer");
 const cartOverlay = document.getElementById("cartOverlay");
+const customerNameInput = document.getElementById("checkoutCustomerName");
+const nameErrorMsg = document.getElementById("nameErrorMsg");
 
 function openCart() {
+  hideToast();
   cartDrawer.classList.add("active");
   cartOverlay.classList.add("active");
 }
@@ -414,6 +417,16 @@ function closeCart() {
 document.getElementById("openCartBtn").addEventListener("click", openCart);
 document.getElementById("closeCartBtn").addEventListener("click", closeCart);
 cartOverlay.addEventListener("click", closeCart);
+
+if (customerNameInput) {
+  customerNameInput.addEventListener("input", () => {
+    if (customerNameInput.value.trim().length > 0) {
+      customerNameInput.classList.remove("input-error");
+      if (nameErrorMsg) nameErrorMsg.style.display = "none";
+      hideToast();
+    }
+  });
+}
 
 function saveAndRenderCart() {
   localStorage.setItem("ycars_cart", JSON.stringify(state.cart));
@@ -477,15 +490,16 @@ window.removeFromCart = function(productId) {
 document.getElementById("sendWhatsAppOrder").addEventListener("click", () => {
   if (state.cart.length === 0) return;
 
-  const nameInput = document.getElementById("checkoutCustomerName");
-  const customerName = nameInput.value.trim();
+  const customerName = customerNameInput.value.trim();
   if (!customerName) {
-    nameInput.classList.add("input-error");
-    nameInput.focus();
-    showToast("Por favor escribe tu nombre antes de enviar el pedido");
+    customerNameInput.classList.add("input-error");
+    if (nameErrorMsg) nameErrorMsg.style.display = "block";
+    customerNameInput.focus();
     return;
   }
-  nameInput.classList.remove("input-error");
+
+  customerNameInput.classList.remove("input-error");
+  if (nameErrorMsg) nameErrorMsg.style.display = "none";
 
   const payment = document.getElementById("checkoutPayment").value;
   const delivery = document.getElementById("checkoutDelivery").value;
@@ -710,11 +724,20 @@ navLinks.querySelectorAll("a").forEach(link => {
   link.addEventListener("click", () => navLinks.classList.remove("open"));
 });
 
+let toastTimer = null;
 function showToast(text) {
   const toast = document.getElementById("toast");
+  if (!toast) return;
   toast.textContent = text;
   toast.classList.add("show");
-  setTimeout(() => toast.classList.remove("show"), 2600);
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+}
+
+function hideToast() {
+  const toast = document.getElementById("toast");
+  if (toast) toast.classList.remove("show");
+  if (toastTimer) clearTimeout(toastTimer);
 }
 
 // =======================================================
