@@ -897,7 +897,32 @@ body {
   align-items: center;
 }
 
-/* Guías y Garantía */
+/* Guías y Garantía con fondo animado Ken Burns (banner2.png) */
+.guides-section {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border-metal);
+}
+
+.guides-animated-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  background: radial-gradient(circle at 50% 40%, #1a1f29, #090b0e 75%);
+}
+
+.guides-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(9, 11, 14, 0.72) 0%, rgba(9, 11, 14, 0.42) 50%, rgba(9, 11, 14, 0.78) 100%);
+}
+
+.guides-inner {
+  position: relative;
+  z-index: 2;
+}
+
 .guides-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -905,7 +930,8 @@ body {
 }
 
 .guide-card {
-  background: var(--bg-card);
+  background: rgba(22, 27, 36, 0.88);
+  backdrop-filter: blur(10px);
   border: 1px solid var(--border-metal);
   border-radius: var(--radius-lg);
   padding: 30px;
