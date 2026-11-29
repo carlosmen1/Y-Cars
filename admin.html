@@ -45,14 +45,14 @@
   </header>
 
   <main class="container admin-wrap">
-    <!-- Pantalla de Login con Correo y Contraseña de Firebase -->
+    <!-- Pantalla de Login con Alias y Contraseña -->
     <section id="loginSection" class="login-box">
-      <span class="section-tag">ACCESO SEGURO FIREBASE</span>
+      <span class="section-tag">ACCESO SEGURO Y-CARS</span>
       <h1 style="font-family:'Orbitron',sans-serif; font-size:1.35rem; margin-bottom:14px;">Iniciar Sesión Admin</h1>
       <form id="loginForm" class="quick-search-form">
         <div class="form-group">
-          <label for="adminEmail">Correo de Administrador</label>
-          <input type="email" id="adminEmail" required placeholder="tu-correo@gmail.com" autocomplete="email" />
+          <label for="adminAlias">Usuario / Alias</label>
+          <input type="text" id="adminAlias" required placeholder="Ej: admin" autocomplete="username" />
         </div>
         <div class="form-group">
           <label for="adminPass">Contraseña</label>
@@ -67,7 +67,7 @@
     <section id="panelSection" style="display:none;">
       <div class="topbar-admin">
         <div>
-          <span class="section-tag">SESIÓN: <span id="loggedEmailText"></span></span>
+          <span class="section-tag">SESIÓN ACTIVA: <span id="loggedAliasText"></span></span>
           <h1 style="font-family:'Orbitron',sans-serif; font-size:1.6rem;">Gestor en Tiempo Real Y-CARS</h1>
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -250,6 +250,8 @@
       appId: "1:767871495607:web:86adc8e0ba14e298d58c32"
     };
 
+    const ALIAS_DOMAIN = "@ycars-admin.local";
+
     if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
     const auth = firebase.auth();
     const db = firebase.firestore();
@@ -275,7 +277,7 @@
       } catch (err) {
         console.error(err);
         if (err.code === "permission-denied") {
-          alert("Permiso denegado en Firestore. Verifica en Firebase -> Firestore -> Reglas que el correo permitido sea exactamente: " + auth.currentUser.email);
+          alert("Permiso denegado en Firestore. Verifica en Firebase -> Firestore -> Reglas que el correo autorizado sea: " + auth.currentUser.email);
         } else {
           alert("Error al guardar en Firebase: " + err.message);
         }
@@ -306,7 +308,8 @@
       if (user) {
         document.getElementById("loginSection").style.display = "none";
         document.getElementById("panelSection").style.display = "block";
-        document.getElementById("loggedEmailText").textContent = user.email;
+        const displayAlias = (user.email || "").replace(ALIAS_DOMAIN, "");
+        document.getElementById("loggedAliasText").textContent = displayAlias;
         loadFromFirebase();
       } else {
         document.getElementById("loginSection").style.display = "block";
@@ -316,7 +319,8 @@
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const email = document.getElementById("adminEmail").value.trim();
+      let rawUser = document.getElementById("adminAlias").value.trim().toLowerCase();
+      const emailToAuth = rawUser.includes("@") ? rawUser : `${rawUser}${ALIAS_DOMAIN}`;
       const pass = document.getElementById("adminPass").value;
       const errBox = document.getElementById("loginError");
       const btn = document.getElementById("loginSubmitBtn");
@@ -326,13 +330,13 @@
       btn.textContent = "Verificando...";
 
       try {
-        await auth.signInWithEmailAndPassword(email, pass);
+        await auth.signInWithEmailAndPassword(emailToAuth, pass);
       } catch (err) {
         errBox.style.display = "block";
         if (err.code === "auth/unauthorized-domain") {
           errBox.textContent = "Dominio no autorizado. Agrégalo en Firebase -> Authentication -> Settings -> Authorized domains.";
         } else {
-          errBox.textContent = "Correo o contraseña incorrectos (" + err.code + ").";
+          errBox.textContent = "Usuario/Alias o contraseña incorrectos.";
         }
       } finally {
         btn.disabled = false;
