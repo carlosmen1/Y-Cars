@@ -150,10 +150,18 @@ const filterModel = document.getElementById("filterModel");
 const filterYear = document.getElementById("filterYear");
 const filterKeyword = document.getElementById("filterKeyword");
 
+// Respaldo por si img/banner.png o img/banner2.png aún no existen
 const heroBannerImg = document.getElementById("heroBannerImg");
 if (heroBannerImg) {
   heroBannerImg.addEventListener("error", () => {
     heroBannerImg.style.display = "none";
+  });
+}
+
+const guidesBannerImg = document.getElementById("guidesBannerImg");
+if (guidesBannerImg) {
+  guidesBannerImg.addEventListener("error", () => {
+    guidesBannerImg.style.display = "none";
   });
 }
 
