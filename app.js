@@ -27,6 +27,60 @@ let PRODUCTS = BASE_DATA.products;
 let IG_VIDEOS = BASE_DATA.videos;
 
 // =======================================================
+// UTILIDADES DE SEGURIDAD, RUTAS DE IMAGEN Y URLS
+// =======================================================
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function normalizeImagePath(src) {
+  if (!src || typeof src !== "string") return "";
+  const clean = src.trim().replace(/\\/g, "/");
+  if (!clean) return "";
+  if (
+    clean.startsWith("data:image/") ||
+    clean.startsWith("http://") ||
+    clean.startsWith("https://") ||
+    clean.startsWith("/") ||
+    clean.startsWith("img/")
+  ) {
+    return clean;
+  }
+  if (clean.startsWith("productos/")) {
+    return "img/" + clean;
+  }
+  if (!clean.includes("/")) {
+    return "img/productos/" + clean;
+  }
+  return clean;
+}
+
+function normalizeExternalUrl(url, fallback = "#") {
+  if (!url || typeof url !== "string") return fallback;
+  const trimmed = url.trim();
+  if (!trimmed || trimmed === "#") return fallback;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return "https://" + trimmed;
+}
+
+function getCleanWhatsAppNumber() {
+  const digits = String(CONFIG.whatsappNumber || "584122017818").replace(/\D/g, "");
+  return digits || "584122017818";
+}
+
+function formatDisplayPhone(waDigits) {
+  if (waDigits.startsWith("58") && waDigits.length === 12) {
+    return `0${waDigits.slice(2, 5)}-${waDigits.slice(5)}`;
+  }
+  return `+${waDigits}`;
+}
+
+// =======================================================
 // ACTUALIZACIÓN AUTOMÁTICA DE TASA BCV
 // =======================================================
 const bcvRateDisplay = document.getElementById("bcvRateDisplay");
@@ -166,24 +220,62 @@ if (guidesBannerImg) {
 }
 
 function applySocialLinks() {
-  if (document.getElementById("socialIg")) document.getElementById("socialIg").href = CONFIG.instagramUrl;
-  if (document.getElementById("igFollowBtn")) document.getElementById("igFollowBtn").href = CONFIG.instagramUrl;
-  if (document.getElementById("socialMl")) document.getElementById("socialMl").href = CONFIG.mercadolibreUrl;
-  if (document.getElementById("navMlLink")) document.getElementById("navMlLink").href = CONFIG.mercadolibreUrl;
+  const igUrl = normalizeExternalUrl(CONFIG.instagramUrl, "https://www.instagram.com/ycarstudireccionhidraulica/");
+  const mlUrl = normalizeExternalUrl(CONFIG.mercadolibreUrl, "https://www.mercadolibre.com.ve/pagina/tudireccionhidraulicaycars");
+  const fbUrl = normalizeExternalUrl(CONFIG.facebookUrl, "#");
+  const waNum = getCleanWhatsAppNumber();
+
+  // Instagram
+  ["socialIg", "igFollowBtn"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.href = igUrl;
+  });
+
+  // MercadoLibre
+  ["socialMl", "navMlLink", "navMlLinkMobile", "locMlLink"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.href = mlUrl;
+  });
+
+  // Facebook
   const fbEl = document.getElementById("socialFb");
   if (fbEl) {
-    fbEl.href = CONFIG.facebookUrl || "https://www.facebook.com/ycarstudireccionhidraulica";
-    if (fbEl.href && !fbEl.href.endsWith("#")) {
+    fbEl.href = fbUrl;
+    if (fbUrl !== "#") {
       fbEl.target = "_blank";
       fbEl.rel = "noopener";
+    } else {
+      fbEl.removeAttribute("target");
     }
+  }
+
+  // WhatsApp (todos los puntos de contacto)
+  const heroWa = document.getElementById("heroWaLink");
+  if (heroWa) {
+    heroWa.href = `https://wa.me/${waNum}?text=${encodeURIComponent("Hola Y-CARS, necesito asesoría para ubicar un repuesto de dirección hidráulica.")}`;
+  }
+  const locWa = document.getElementById("locWaLink");
+  if (locWa) locWa.href = `https://wa.me/${waNum}`;
+
+  const socialWa = document.getElementById("socialWa");
+  if (socialWa) socialWa.href = `https://wa.me/${waNum}`;
+
+  const floatWa = document.getElementById("floatWaLink");
+  if (floatWa) {
+    floatWa.href = `https://wa.me/${waNum}?text=${encodeURIComponent("Hola Y-CARS, quisiera consultar por un repuesto.")}`;
+  }
+
+  const footerWaDisplay = document.getElementById("footerWaDisplay");
+  if (footerWaDisplay) {
+    footerWaDisplay.textContent = formatDisplayPhone(waNum);
   }
 }
 
 const socialFbEl = document.getElementById("socialFb");
 if (socialFbEl) {
   socialFbEl.addEventListener("click", (e) => {
-    if (!CONFIG.facebookUrl || CONFIG.facebookUrl === "#") {
+    const fbUrl = normalizeExternalUrl(CONFIG.facebookUrl, "#");
+    if (fbUrl === "#") {
       e.preventDefault();
       showToast("Página de Facebook próximamente disponible");
     }
@@ -274,13 +366,18 @@ document.getElementById("sortSelect").addEventListener("change", (e) => {
 // =======================================================
 // RENDERIZADO DE PRODUCTOS
 // =======================================================
+function getNormalizedProductImages(p) {
+  if (!Array.isArray(p.images)) return [];
+  return p.images.map(normalizeImagePath).filter(Boolean);
+}
+
 function renderProductThumbnail(p) {
-  const imgs = Array.isArray(p.images) ? p.images.filter(Boolean) : [];
+  const imgs = getNormalizedProductImages(p);
   if (imgs.length > 0) {
     return `
       <img
-        src="${imgs[0]}"
-        alt="${p.name}"
+        src="${escapeHtml(imgs[0])}"
+        alt="${escapeHtml(p.name)}"
         loading="lazy"
         class="product-thumb-img"
         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
@@ -304,7 +401,7 @@ function renderProducts() {
       if (!isNaN(yr) && (yr < p.yearFrom || yr > p.yearTo)) return false;
     }
     if (state.keyword) {
-      const hay = `${p.name} ${p.oem} ${p.brandPart} ${p.carBrand} ${p.carModel}`.toLowerCase();
+      const hay = `${p.name} ${p.oem || ""} ${p.brandPart} ${p.carBrand} ${p.carModel}`.toLowerCase();
       if (!hay.includes(state.keyword)) return false;
     }
     return true;
@@ -316,28 +413,32 @@ function renderProducts() {
   resultsCount.textContent = `Mostrando ${list.length} repuesto${list.length === 1 ? "" : "s"} disponible${list.length === 1 ? "" : "s"}`;
 
   if (list.length === 0) {
+    const waNum = getCleanWhatsAppNumber();
     productsGrid.innerHTML = `
       <div style="grid-column: 1 / -1; text-align:center; padding:45px; background:var(--bg-card); border-radius:16px; border:1px solid var(--border-metal);">
         <h3>No encontramos ese repuesto en la vista filtrada</h3>
         <p style="color:var(--text-muted); margin:10px 0 18px;">Tenemos +100 piezas en inventario. Escríbenos por WhatsApp con el modelo y año de tu carro.</p>
-        <a href="https://wa.me/${CONFIG.whatsappNumber}?text=Hola%20Y-CARS%2C%20busco%20un%20repuesto%20para%20mi%20veh%C3%ADculo." target="_blank" rel="noopener" class="btn-whatsapp">Consultar Stock por WhatsApp</a>
+        <a href="https://wa.me/${waNum}?text=Hola%20Y-CARS%2C%20busco%20un%20repuesto%20para%20mi%20veh%C3%ADculo." target="_blank" rel="noopener" class="btn-whatsapp">Consultar Stock por WhatsApp</a>
       </div>`;
     return;
   }
 
   productsGrid.innerHTML = list.map(p => {
     const hasDiscount = Number(p.discount) > 0 && Number(p.oldPriceUsd) > Number(p.priceUsd);
+    const oemTrim = (p.oem || "").trim();
+    const oemSegment = oemTrim ? `OEM: <strong>${escapeHtml(oemTrim)}</strong> · ` : "";
+
     return `
     <article class="product-card">
       <div class="product-visual" onclick="openProductModal(${p.id})">
-        ${p.badge ? `<span class="product-badge-top">${p.badge}</span>` : ""}
-        <span class="product-brand-pill">${p.brandPart}</span>
+        ${p.badge ? `<span class="product-badge-top">${escapeHtml(p.badge)}</span>` : ""}
+        <span class="product-brand-pill">${escapeHtml(p.brandPart)}</span>
         ${renderProductThumbnail(p)}
       </div>
       <div class="product-body">
-        <div class="product-meta">OEM: <strong>${p.oem}</strong> · ★ ${p.rating || "5.0"} · Nuevo</div>
-        <h3 class="product-title" onclick="openProductModal(${p.id})">${p.name}</h3>
-        <div class="product-compat">🚗 ${p.carBrand} ${p.carModel} (${p.yearFrom}-${p.yearTo})</div>
+        <div class="product-meta">${oemSegment}★ ${escapeHtml(p.rating || "5.0")} · Nuevo</div>
+        <h3 class="product-title" onclick="openProductModal(${p.id})">${escapeHtml(p.name)}</h3>
+        <div class="product-compat">🚗 ${escapeHtml(p.carBrand)} ${escapeHtml(p.carModel)} (${p.yearFrom}-${p.yearTo})</div>
 
         <div class="price-block">
           ${hasDiscount ? `<div class="old-price">US$ ${Number(p.oldPriceUsd).toFixed(2)}</div>` : ""}
@@ -355,7 +456,8 @@ function renderProducts() {
         </div>
       </div>
     </article>
-  `}).join("");
+  `;
+  }).join("");
 }
 
 // =======================================================
@@ -374,18 +476,18 @@ function renderVideos() {
       <div class="video-thumb" style="background: ${v.gradient || "linear-gradient(155deg, #3a080f, #11151c)"};">
         ${v.cover ? `
           <img
-            src="${v.cover}"
-            alt="${v.title}"
+            src="${escapeHtml(v.cover)}"
+            alt="${escapeHtml(v.title)}"
             loading="lazy"
             class="video-cover-img"
             onerror="this.style.display='none';"
           />
           <div class="video-cover-overlay" aria-hidden="true"></div>
         ` : ""}
-        <span class="video-tag">${v.tag}</span>
+        <span class="video-tag">${escapeHtml(v.tag)}</span>
         <div class="play-circle" aria-hidden="true">▶</div>
         <div class="video-caption-overlay">
-          <h3>${v.title}</h3>
+          <h3>${escapeHtml(v.title)}</h3>
         </div>
       </div>
       <div class="video-footer">
@@ -446,7 +548,7 @@ function saveAndRenderCart() {
   container.innerHTML = state.cart.map(item => `
     <div class="cart-item">
       <div class="cart-item-info">
-        <h4>${item.name}</h4>
+        <h4>${escapeHtml(item.name)}</h4>
         <div class="cart-item-price">US$ ${item.priceUsd} c/u · ${formatBs(item.priceUsd)}</div>
         <div class="qty-controls">
           <button class="qty-btn" onclick="updateQty(${item.id}, -1)">-</button>
@@ -468,7 +570,15 @@ window.addToCart = function(productId) {
   if (!product) return;
   const existing = state.cart.find(c => c.id === productId);
   if (existing) existing.qty += 1;
-  else state.cart.push({ id: product.id, name: product.name, oem: product.oem, priceUsd: product.priceUsd, qty: 1 });
+  else {
+    state.cart.push({
+      id: product.id,
+      name: product.name,
+      oem: (product.oem || "").trim(),
+      priceUsd: product.priceUsd,
+      qty: 1
+    });
+  }
 
   saveAndRenderCart();
   showToast("✓ Agregado al carrito");
@@ -507,7 +617,8 @@ document.getElementById("sendWhatsAppOrder").addEventListener("click", () => {
 
   let msg = `¡Hola *Y-CARS*! Mi nombre es *${customerName}* y quisiera realizar el siguiente pedido desde la web:\n\n`;
   state.cart.forEach((item, i) => {
-    msg += `${i + 1}. *${item.name}* (OEM: ${item.oem})\n   Cantidad: ${item.qty} x US$ ${item.priceUsd} = US$ ${(item.qty * item.priceUsd).toFixed(2)}\n`;
+    const oemLabel = (item.oem || "").trim() ? ` (OEM: ${item.oem.trim()})` : "";
+    msg += `${i + 1}. *${item.name}*${oemLabel}\n   Cantidad: ${item.qty} x US$ ${item.priceUsd} = US$ ${(item.qty * item.priceUsd).toFixed(2)}\n`;
   });
   msg += `\n*Cliente:* ${customerName}`;
   msg += `\n*Subtotal:* US$ ${totalUsd.toFixed(2)}`;
@@ -516,7 +627,8 @@ document.getElementById("sendWhatsAppOrder").addEventListener("click", () => {
   msg += `\n*Entrega:* ${delivery}`;
   msg += `\n\n¿Me confirman disponibilidad y datos para concretar?`;
 
-  const url = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`;
+  const waNum = getCleanWhatsAppNumber();
+  const url = `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`;
   window.open(url, "_blank");
 });
 
@@ -539,11 +651,11 @@ function renderGallerySlide() {
   stage.innerHTML = `
     ${total > 1 ? `<button class="gallery-arrow prev" onclick="changeGallerySlide(-1)" aria-label="Foto anterior">‹</button>` : ""}
     ${currentImg ? `
-      <img src="${currentImg}" alt="${galleryState.productName} - foto ${galleryState.index + 1}" class="gallery-main-img"
+      <img src="${escapeHtml(currentImg)}" alt="${escapeHtml(galleryState.productName)} - foto ${galleryState.index + 1}" class="gallery-main-img"
         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
       <div style="display:none; flex-direction:column; align-items:center; gap:8px;">
         ${getProductSvg(galleryState.svgType)}
-        <small style="color:var(--text-muted); font-size:0.74rem;">Pendiente subir: ${currentImg}</small>
+        <small style="color:var(--text-muted); font-size:0.74rem;">Imagen no disponible: ${escapeHtml(currentImg.startsWith("data:") ? "Archivo local" : currentImg)}</small>
       </div>
     ` : getProductSvg(galleryState.svgType)}
     ${total > 1 ? `<button class="gallery-arrow next" onclick="changeGallerySlide(1)" aria-label="Siguiente foto">›</button>` : ""}
@@ -553,7 +665,7 @@ function renderGallerySlide() {
   if (thumbs) {
     thumbs.innerHTML = total > 1 ? galleryState.images.map((src, i) => `
       <button class="gallery-thumb-btn ${i === galleryState.index ? "active" : ""}" onclick="setGallerySlide(${i})" aria-label="Ver imagen ${i + 1}">
-        <img src="${src}" alt="" onerror="this.style.opacity='0.25';" />
+        <img src="${escapeHtml(src)}" alt="" onerror="this.style.opacity='0.25';" />
       </button>
     `).join("") : "";
   }
@@ -576,13 +688,14 @@ window.openProductModal = function(id) {
   if (!p) return;
 
   galleryState = {
-    images: Array.isArray(p.images) ? p.images.filter(Boolean) : [],
+    images: getNormalizedProductImages(p),
     index: 0,
     svgType: p.svgType,
     productName: p.name
   };
 
   const hasDiscount = Number(p.discount) > 0 && Number(p.oldPriceUsd) > Number(p.priceUsd);
+  const oemTrim = (p.oem || "").trim();
 
   document.getElementById("productModalContent").innerHTML = `
     <div class="modal-gallery">
@@ -590,15 +703,15 @@ window.openProductModal = function(id) {
       <div class="gallery-thumbs" id="galleryThumbs"></div>
     </div>
 
-    <span class="section-tag">${p.category.toUpperCase()}</span>
-    <h2 style="margin-bottom:8px;">${p.name}</h2>
-    <p style="color:var(--text-muted); margin-bottom:16px;">${p.description}</p>
+    <span class="section-tag">${escapeHtml((p.category || "").toUpperCase())}</span>
+    <h2 style="margin-bottom:8px;">${escapeHtml(p.name)}</h2>
+    <p style="color:var(--text-muted); margin-bottom:16px;">${escapeHtml(p.description || "")}</p>
     <table class="specs-table">
-      <tr><td>Marca del Repuesto</td><td><strong>${p.brandPart}</strong></td></tr>
-      <tr><td>Número de Pieza / OEM</td><td><strong>${p.oem}</strong></td></tr>
-      <tr><td>Vehículo Compatible</td><td>${p.carBrand} ${p.carModel} (${p.yearFrom}-${p.yearTo})</td></tr>
-      <tr><td>Especificación</td><td>${p.engine}</td></tr>
-      <tr><td>Origen</td><td>${p.origin}</td></tr>
+      <tr><td>Marca del Repuesto</td><td><strong>${escapeHtml(p.brandPart)}</strong></td></tr>
+      ${oemTrim ? `<tr><td>Número de Pieza / OEM</td><td><strong>${escapeHtml(oemTrim)}</strong></td></tr>` : ""}
+      <tr><td>Vehículo Compatible</td><td>${escapeHtml(p.carBrand)} ${escapeHtml(p.carModel)} (${p.yearFrom}-${p.yearTo})</td></tr>
+      ${p.engine ? `<tr><td>Especificación</td><td>${escapeHtml(p.engine)}</td></tr>` : ""}
+      <tr><td>Origen</td><td>${escapeHtml(p.origin || "Importado OEM")}</td></tr>
       <tr><td>Condición y Garantía</td><td>Nuevo · Garantía de fábrica Y-CARS</td></tr>
     </table>
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-top:18px;">
@@ -620,17 +733,18 @@ window.openVideoModal = function(idx) {
   const v = IG_VIDEOS[idx];
   const reelId = extractReelId(v.reelUrl);
   const embedSrc = reelId ? `https://www.instagram.com/reel/${reelId}/embed/` : "";
+  const igFallback = normalizeExternalUrl(CONFIG.instagramUrl, "https://www.instagram.com/ycarstudireccionhidraulica/");
 
   document.getElementById("videoModalContent").innerHTML = `
-    <span class="section-tag">${v.tag} · INSTAGRAM REEL</span>
-    <h2 style="font-size:1.18rem; margin-bottom:8px;">${v.title}</h2>
-    <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:10px;">${v.summary}</p>
+    <span class="section-tag">${escapeHtml(v.tag)} · INSTAGRAM REEL</span>
+    <h2 style="font-size:1.18rem; margin-bottom:8px;">${escapeHtml(v.title)}</h2>
+    <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:10px;">${escapeHtml(v.summary || "")}</p>
     ${embedSrc ? `
       <div class="ig-embed-wrap">
-        <iframe src="${embedSrc}" allowfullscreen scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" title="${v.title}"></iframe>
+        <iframe src="${embedSrc}" allowfullscreen scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" title="${escapeHtml(v.title)}"></iframe>
       </div>
     ` : ""}
-    <a href="${v.reelUrl || CONFIG.instagramUrl}" target="_blank" rel="noopener" class="btn-instagram full-width">
+    <a href="${escapeHtml(v.reelUrl || igFallback)}" target="_blank" rel="noopener" class="btn-instagram full-width">
       Abrir Reel directamente en Instagram →
     </a>
   `;
