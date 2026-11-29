@@ -172,8 +172,8 @@ function applySocialLinks() {
   if (document.getElementById("navMlLink")) document.getElementById("navMlLink").href = CONFIG.mercadolibreUrl;
   const fbEl = document.getElementById("socialFb");
   if (fbEl) {
-    fbEl.href = CONFIG.facebookUrl || "#";
-    if (CONFIG.facebookUrl && CONFIG.facebookUrl !== "#") {
+    fbEl.href = CONFIG.facebookUrl || "https://www.facebook.com/ycarstudireccionhidraulica";
+    if (fbEl.href && !fbEl.href.endsWith("#")) {
       fbEl.target = "_blank";
       fbEl.rel = "noopener";
     }
@@ -359,7 +359,7 @@ function renderProducts() {
 }
 
 // =======================================================
-// VIDEOS INSTAGRAM (REELS EMBEBIDOS REALES)
+// VIDEOS INSTAGRAM (PORTADA REAL + REEL EMBEBIDO)
 // =======================================================
 function extractReelId(url) {
   if (!url) return "";
@@ -372,6 +372,16 @@ function renderVideos() {
   grid.innerHTML = IG_VIDEOS.map((v, idx) => `
     <article class="video-card" onclick="openVideoModal(${idx})">
       <div class="video-thumb" style="background: ${v.gradient || "linear-gradient(155deg, #3a080f, #11151c)"};">
+        ${v.cover ? `
+          <img
+            src="${v.cover}"
+            alt="${v.title}"
+            loading="lazy"
+            class="video-cover-img"
+            onerror="this.style.display='none';"
+          />
+          <div class="video-cover-overlay" aria-hidden="true"></div>
+        ` : ""}
         <span class="video-tag">${v.tag}</span>
         <div class="play-circle" aria-hidden="true">▶</div>
         <div class="video-caption-overlay">
