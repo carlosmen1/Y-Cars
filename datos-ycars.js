@@ -12,16 +12,17 @@ window.YCARS_DEFAULT_DATA = {
     bcvApiIntervalMinutes: 120,
     instagramUrl: "https://www.instagram.com/ycarstudireccionhidraulica/",
     mercadolibreUrl: "https://www.mercadolibre.com.ve/pagina/tudireccionhidraulicaycars",
-    facebookUrl: "#"          // Coloca aquí el link de Facebook cuando lo tengas
+    facebookUrl: "https://www.facebook.com/ycarstudireccionhidraulica"
   },
 
-  // 4 Reels de Instagram (usa el ID del Reel o la URL completa)
+  // 4 Reels de Instagram (portadas recomendadas en img/reels/reel-1.png ... reel-4.png)
   videos: [
     {
       tag: "TIPS DE COMPRA",
       title: "No te confundas: Nuestros 2 tipos de kits para cajetín",
       summary: "Te explicamos la diferencia entre el medio kit (4 estoperas) y el kit completo de reparación para no gastar de más.",
       reelUrl: "https://www.instagram.com/reel/DAjsVrASi5Z/?gwpx=cGUwZzU1bG1seHhq",
+      cover: "img/reels/reel-1.png",
       gradient: "linear-gradient(155deg, #3b3005, #11151c)"
     },
     {
@@ -29,6 +30,7 @@ window.YCARS_DEFAULT_DATA = {
       title: "3 fallas de dirección que debes revisar antes de comprar auto usado",
       summary: "Checklist rápido de Y-CARS para inspeccionar el sistema hidráulico y evitar reparaciones costosas.",
       reelUrl: "https://www.instagram.com/reel/DcKMotNulKC/?avpt=b3k5eWp5dGFrbmwx",
+      cover: "img/reels/reel-2.png",
       gradient: "linear-gradient(155deg, #0d2247, #11151c)"
     },
     {
@@ -36,6 +38,7 @@ window.YCARS_DEFAULT_DATA = {
       title: "5 señales de que tu cajetín está fallando",
       summary: "Aprende a detectar botes de aceite, volante duro, ruidos al girar o juego excesivo antes de dañar la bomba.",
       reelUrl: "https://www.instagram.com/reel/DeHNmgoBP6D/?cnvx=cWlxenZjZTk3am9s",
+      cover: "img/reels/reel-3.png",
       gradient: "linear-gradient(155deg, #3a080f, #11151c)"
     },
     {
@@ -43,13 +46,12 @@ window.YCARS_DEFAULT_DATA = {
       title: "Delivery GRATIS en Caracas y Envíos Nacionales",
       summary: "Conoce nuestras zonas de entrega gratuita en CCs y cómo despachamos tu pedido el mismo día a todo el país.",
       reelUrl: "https://www.instagram.com/reel/DAE3-mqyEC7/?lqvp=NDljYW5qamplemYz",
+      cover: "img/reels/reel-4.png",
       gradient: "linear-gradient(155deg, #083324, #11151c)"
     }
   ],
 
   // Catálogo de Productos
-  // - Si no tiene descuento, coloca discount: 0 y oldPriceUsd: null
-  // - En images coloca las rutas en img/productos/ con extensión .png para la galería carrusel
   products: [
     {
       id: 1,
